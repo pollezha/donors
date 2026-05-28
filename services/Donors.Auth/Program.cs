@@ -55,7 +55,13 @@ builder.Services
     });
 builder.Services.AddAuthorization();
 
+builder.Services.AddCors(o => o.AddPolicy("dev", p => p
+    .WithOrigins(builder.Configuration.GetSection("Cors:Origins").Get<string[]>() ?? Array.Empty<string>())
+    .AllowAnyHeader()
+    .AllowAnyMethod()));
+
 var app = builder.Build();
+app.UseCors("dev");
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
