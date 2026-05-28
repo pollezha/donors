@@ -47,4 +47,19 @@ public class LoginEndpointTests : IClassFixture<LoginEndpointTests.Fixture>
     }
 
     private sealed record LoginResponseDto(string Token, DateTime ExpiresAt);
+
+    [Theory]
+    [InlineData("admin", "wrong-password")]
+    [InlineData("not-admin", "correcthorsebatterystaple")]
+    [InlineData("", "")]
+    public async Task POST_login_returns_401_for_bad_credentials(string login, string password)
+    {
+        var resp = await _client.PostAsJsonAsync("/api/auth/login", new { login, password });
+
+        resp.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        var body = await resp.Content.ReadFromJsonAsync<ErrorBody>();
+        body!.Code.Should().Be("invalid_credentials");
+    }
+
+    private sealed record ErrorBody(string Code, string Message);
 }
