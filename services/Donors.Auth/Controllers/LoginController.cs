@@ -28,8 +28,9 @@ public sealed class LoginController : ControllerBase
     [HttpPost("login")]
     public ActionResult<LoginResponse> Login([FromBody] LoginRequest req)
     {
-        if (!string.Equals(req.Login, _admin.Login, StringComparison.Ordinal) ||
-            !_hasher.Verify(req.Password, _admin.PasswordHash))
+        var loginOk = string.Equals(req.Login, _admin.Login, StringComparison.Ordinal);
+        var passwordOk = _hasher.Verify(req.Password, _admin.PasswordHash);
+        if (!loginOk || !passwordOk)
         {
             return Unauthorized(
                 new ErrorResponse("invalid_credentials", "Login or password is wrong"));

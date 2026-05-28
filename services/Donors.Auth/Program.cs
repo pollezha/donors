@@ -39,7 +39,12 @@ builder.Services
         // SymmetricSecurityKey requires at least 128 bits; with no key token validation will simply
         // fail (401) for any bearer token, which is the correct behaviour when no key is configured.
         if (keyBytes.Length == 0)
+        {
+            if (!builder.Environment.IsDevelopment())
+                throw new InvalidOperationException(
+                    "Jwt:SigningKey must be configured outside Development.");
             return;
+        }
         bearerOpts.TokenValidationParameters = new TokenValidationParameters
         {
             ValidIssuer = jwt.Issuer,

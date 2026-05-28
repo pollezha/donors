@@ -25,7 +25,7 @@ public sealed class JwtTokenService : IJwtTokenService
             issuer: _opt.Issuer,
             audience: _opt.Audience,
             claims: new[] { new Claim(JwtRegisteredClaimNames.Sub, subject) },
-            notBefore: now,
+            notBefore: now.AddSeconds(-5),
             expires: expires,
             signingCredentials: creds);
         var jwt = new JwtSecurityTokenHandler().WriteToken(token);
