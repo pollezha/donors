@@ -2,3 +2,29 @@
 .claude/
 CLAUDE.md
 docs/superpowers/
+
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.cache
+
+# Node
+node_modules/
+dist/
+*.log
+
+# Env / secrets
+.env
+.env.local
+*.env.local
+
+# IDE
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
