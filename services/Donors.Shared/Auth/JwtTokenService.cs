@@ -32,5 +32,28 @@ public sealed class JwtTokenService : IJwtTokenService
         return new IssuedToken(jwt, expires);
     }
 
-    public ClaimsPrincipal? Validate(string token) => throw new NotImplementedException();
+    public ClaimsPrincipal? Validate(string token)
+    {
+        var handler = new JwtSecurityTokenHandler();
+        var parameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = _opt.Issuer,
+            ValidateAudience = true,
+            ValidAudience = _opt.Audience,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = _key,
+            ClockSkew = TimeSpan.Zero,
+            NameClaimType = ClaimTypes.NameIdentifier,
+        };
+        try
+        {
+            return handler.ValidateToken(token, parameters, out _);
+        }
+        catch (SecurityTokenException)
+        {
+            return null;
+        }
+    }
 }

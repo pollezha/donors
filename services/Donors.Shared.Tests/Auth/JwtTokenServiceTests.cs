@@ -33,4 +33,38 @@ public class JwtTokenServiceTests
         jwt.Audiences.Should().Contain("donors");
         jwt.Subject.Should().Be("admin");
     }
+
+    [Fact]
+    public void Validate_returns_principal_for_valid_token()
+    {
+        var svc = BuildService();
+        var now = DateTime.UtcNow;
+        var issued = svc.Issue("admin", now);
+
+        var principal = svc.Validate(issued.Token);
+
+        principal.Should().NotBeNull();
+        principal!.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
+            .Should().Be("admin")
+            .And.Subject.Should().NotBeNull();
+    }
+
+    [Fact]
+    public void Validate_returns_null_for_tampered_token()
+    {
+        var svc = BuildService();
+        var issued = svc.Issue("admin", DateTime.UtcNow);
+        var tampered = issued.Token[..^4] + "AAAA";
+
+        svc.Validate(tampered).Should().BeNull();
+    }
+
+    [Fact]
+    public void Validate_returns_null_for_expired_token()
+    {
+        var svc = BuildService();
+        var issued = svc.Issue("admin", DateTime.UtcNow.AddDays(-8));
+
+        svc.Validate(issued.Token).Should().BeNull();
+    }
 }
