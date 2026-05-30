@@ -30,7 +30,18 @@ public sealed class AirtablePhotoRepository : IPhotoRepository
         return list.OrderBy(p => p.OrderIndex).ToArray();
     }
 
-    public Task<Photo?> GetByIdAsync(string id, CancellationToken ct = default) => throw new NotImplementedException();
+    public async Task<Photo?> GetByIdAsync(string id, CancellationToken ct = default)
+    {
+        try
+        {
+            using var doc = await _api.GetRecordAsync(_opt.PhotosTable, id, ct);
+            return PhotoMapper.FromAirtable(doc.RootElement);
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
+        {
+            return null;
+        }
+    }
     public async Task<Photo> UploadAsync(string donorId, PhotoCategory category, int orderIndex,
         Stream content, string fileName, string contentType, CancellationToken ct = default)
     {
@@ -68,6 +79,15 @@ public sealed class AirtablePhotoRepository : IPhotoRepository
         using var afterDoc = System.Text.Json.JsonDocument.Parse(respJson);
         return PhotoMapper.FromAirtable(afterDoc.RootElement);
     }
-    public Task<Stream?> OpenContentAsync(string id, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<bool> DeleteAsync(string id, CancellationToken ct = default) => throw new NotImplementedException();
+    public async Task<Stream?> OpenContentAsync(string id, CancellationToken ct = default)
+    {
+        var photo = await GetByIdAsync(id, ct);
+        if (photo?.Url is null) return null;
+        var resp = await _content.GetAsync(photo.Url, HttpCompletionOption.ResponseHeadersRead, ct);
+        resp.EnsureSuccessStatusCode();
+        return await resp.Content.ReadAsStreamAsync(ct);
+    }
+
+    public Task<bool> DeleteAsync(string id, CancellationToken ct = default)
+        => _api.DeleteRecordAsync(_opt.PhotosTable, id, ct);
 }
