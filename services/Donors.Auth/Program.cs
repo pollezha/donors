@@ -3,7 +3,6 @@ using Donors.Shared.Auth;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-using System.Security.Claims;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -36,27 +35,11 @@ builder.Services
         var jwt = jwtOptions.Value;
         var keyBytes = Encoding.UTF8.GetBytes(jwt.SigningKey);
         // Guard against empty key (e.g. plain WebApplicationFactory with default appsettings).
-        // SymmetricSecurityKey requires at least 128 bits; with no key token validation will simply
-        // fail (401) for any bearer token, which is the correct behaviour when no key is configured.
-        if (keyBytes.Length == 0)
-        {
-            if (!builder.Environment.IsDevelopment())
-                throw new InvalidOperationException(
-                    "Jwt:SigningKey must be configured outside Development.");
-            return;
-        }
-        bearerOpts.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidIssuer = jwt.Issuer,
-            ValidAudience = jwt.Audience,
-            IssuerSigningKey = new SymmetricSecurityKey(keyBytes),
-            ValidateIssuer = true,
-            ValidateAudience = true,
-            ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,
-            ClockSkew = TimeSpan.Zero,
-            NameClaimType = ClaimTypes.NameIdentifier,
-        };
+        // Startup validation (below) enforces non-empty key outside Development; here we
+        // simply skip bearer configuration so any token will produce 401.
+        if (keyBytes.Length == 0) return;
+        var key = new SymmetricSecurityKey(keyBytes);
+        bearerOpts.TokenValidationParameters = JwtTokenService.BuildValidationParameters(jwt, key);
     });
 builder.Services.AddAuthorization();
 
@@ -66,6 +49,18 @@ builder.Services.AddCors(o => o.AddPolicy("dev", p => p
     .AllowAnyMethod()));
 
 var app = builder.Build();
+
+{
+    var jwtOpts = app.Services.GetRequiredService<IOptions<JwtOptions>>().Value;
+    var keyByteCount = Encoding.UTF8.GetByteCount(jwtOpts.SigningKey);
+    if (keyByteCount == 0 && !app.Environment.IsDevelopment())
+        throw new InvalidOperationException(
+            "Jwt:SigningKey must be configured outside Development.");
+    if (keyByteCount > 0 && keyByteCount < 32)
+        throw new InvalidOperationException(
+            $"Jwt:SigningKey must be at least 32 bytes for HS256 (got {keyByteCount}).");
+}
+
 app.UseCors("dev");
 app.UseAuthentication();
 app.UseAuthorization();

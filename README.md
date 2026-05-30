@@ -29,3 +29,7 @@ docker run --rm httpd:2.4-alpine htpasswd -bnBC 12 "" 'your-real-password' | tr 
 ```
 
 Скопируй полученную строку (`$2a$12$...`) в `Admin__PasswordHash` в `.env.local`.
+
+## Безопасность
+
+Сервис слушает HTTP на 8081 — без TLS. Не выставляй порт публично напрямую: поставь обратный прокси (Caddy / nginx / Cloudflare), который терминирует HTTPS перед `donors-auth`. Также не оставляй `ASPNETCORE_ENVIRONMENT=Development` в проде — `docker-compose.yml` стартует в `Production`, для локалки используй `docker-compose.override.yml` (см. `.example`).

@@ -1,0 +1,6 @@
+# Copy to docker-compose.override.yml for local development.
+# Compose v2 auto-merges override.yml on top of docker-compose.yml.
+services:
+  auth:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development

@@ -21,6 +21,9 @@ dist/
 .env.local
 *.env.local
 
+# Local compose overrides
+docker-compose.override.yml
+
 # IDE
 .idea/
 .vscode/

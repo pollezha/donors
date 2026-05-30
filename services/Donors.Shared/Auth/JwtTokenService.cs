@@ -32,21 +32,25 @@ public sealed class JwtTokenService : IJwtTokenService
         return new IssuedToken(jwt, expires);
     }
 
+    public static TokenValidationParameters BuildValidationParameters(
+        JwtOptions opt, SymmetricSecurityKey key) => new()
+    {
+        ValidateIssuer = true,
+        ValidIssuer = opt.Issuer,
+        ValidateAudience = true,
+        ValidAudience = opt.Audience,
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = key,
+        ClockSkew = TimeSpan.Zero,
+        NameClaimType = ClaimTypes.NameIdentifier,
+        ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
+    };
+
     public ClaimsPrincipal? Validate(string token)
     {
         var handler = new JwtSecurityTokenHandler();
-        var parameters = new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidIssuer = _opt.Issuer,
-            ValidateAudience = true,
-            ValidAudience = _opt.Audience,
-            ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,
-            IssuerSigningKey = _key,
-            ClockSkew = TimeSpan.Zero,
-            NameClaimType = ClaimTypes.NameIdentifier,
-        };
+        var parameters = BuildValidationParameters(_opt, _key);
         try
         {
             return handler.ValidateToken(token, parameters, out _);
