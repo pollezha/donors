@@ -78,5 +78,24 @@ public class PhotosEndpointTests : IClassFixture<PhotosTestFixture>
         resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
+    [Fact]
+    public async Task DELETE_photo_removes_returns_204()
+    {
+        _fx.Repo.Store["p1"] = new Photo { Id = "p1", DonorId = "d1", Category = PhotoCategory.Main };
+        _fx.Repo.Bytes["p1"] = new byte[] { 1 };
+        var c = _fx.CreateAuthorizedClient();
+        var resp = await c.DeleteAsync("/api/photos/p1");
+        resp.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        _fx.Repo.Store.ContainsKey("p1").Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task DELETE_photo_returns_404_when_missing()
+    {
+        var c = _fx.CreateAuthorizedClient();
+        var resp = await c.DeleteAsync("/api/photos/missing");
+        resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
     private sealed record PhotoListItem(string Id, string DonorId, string Category, int OrderIndex, string? Url);
 }

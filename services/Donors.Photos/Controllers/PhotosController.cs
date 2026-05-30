@@ -47,4 +47,8 @@ public sealed class PhotosController : ControllerBase
         if (stream is null) return NotFound();
         return File(stream, meta.ContentType ?? "application/octet-stream");
     }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> Delete(string id, CancellationToken ct)
+        => (await _repo.DeleteAsync(id, ct)) ? NoContent() : NotFound();
 }
