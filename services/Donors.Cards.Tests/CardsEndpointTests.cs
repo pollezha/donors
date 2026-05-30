@@ -60,5 +60,26 @@ public class CardsEndpointTests : IClassFixture<CardsTestFixture>
         json.PageSize.Should().Be(10);
     }
 
+    [Fact]
+    public async Task POST_card_creates_and_returns_201()
+    {
+        _fx.Repo.Store.Clear();
+        var c = _fx.CreateAuthorizedClient();
+
+        var resp = await c.PostAsJsonAsync("/api/cards", new
+        {
+            name = "NEW",
+            donorType = "Egg",
+            age = 27,
+        });
+
+        resp.StatusCode.Should().Be(HttpStatusCode.Created);
+        var dto = await resp.Content.ReadFromJsonAsync<CardDto>();
+        dto!.Id.Should().NotBeNullOrEmpty();
+        dto.Name.Should().Be("NEW");
+        dto.DonorType.Should().Be(DonorType.Egg);
+        resp.Headers.Location!.ToString().Should().EndWith($"/api/cards/{dto.Id}");
+    }
+
     private sealed record PageEnvelope(IReadOnlyList<CardDto> Items, int Page, int PageSize, int Total);
 }

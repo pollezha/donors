@@ -49,4 +49,12 @@ public sealed class CardsController : ControllerBase
             total = page.Total,
         });
     }
+
+    [HttpPost]
+    public async Task<ActionResult<CardDto>> Create([FromBody] CreateCardRequest req, CancellationToken ct)
+    {
+        var saved = await _repo.CreateAsync(req.ToDomain(), ct);
+        var dto = CardDto.FromDomain(saved);
+        return Created($"/api/cards/{saved.Id}", dto);
+    }
 }
