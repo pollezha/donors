@@ -37,4 +37,14 @@ public sealed class PhotosController : ControllerBase
         var dto = PhotoDto.FromDomain(saved);
         return Created($"/api/photos/{saved.Id}", dto);
     }
+
+    [HttpGet("{id}/content")]
+    public async Task<IActionResult> Content(string id, CancellationToken ct)
+    {
+        var meta = await _repo.GetByIdAsync(id, ct);
+        if (meta is null) return NotFound();
+        var stream = await _repo.OpenContentAsync(id, ct);
+        if (stream is null) return NotFound();
+        return File(stream, meta.ContentType ?? "application/octet-stream");
+    }
 }

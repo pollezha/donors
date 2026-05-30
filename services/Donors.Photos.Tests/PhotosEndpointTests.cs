@@ -31,6 +31,7 @@ public class PhotosEndpointTests : IClassFixture<PhotosTestFixture>
     public async Task POST_photo_uploads_and_returns_dto()
     {
         _fx.Repo.Store.Clear();
+        _fx.Repo.Bytes.Clear();
         var c = _fx.CreateAuthorizedClient();
 
         using var content = new MultipartFormDataContent();
@@ -48,6 +49,33 @@ public class PhotosEndpointTests : IClassFixture<PhotosTestFixture>
         dto!.DonorId.Should().Be("d1");
         dto.Category.Should().Be("Main");
         _fx.Repo.Bytes.Values.Single().Should().Equal(new byte[] { 0xFF, 0xD8, 0xFF });
+    }
+
+    [Fact]
+    public async Task GET_photo_content_returns_bytes()
+    {
+        _fx.Repo.Store.Clear();
+        _fx.Repo.Store["p1"] = new Photo
+        {
+            Id = "p1", DonorId = "d1", Category = PhotoCategory.Main,
+            OrderIndex = 0, Url = "x", ContentType = "image/jpeg",
+        };
+        _fx.Repo.Bytes["p1"] = new byte[] { 1, 2, 3 };
+
+        var c = _fx.CreateAuthorizedClient();
+        var resp = await c.GetAsync("/api/photos/p1/content");
+
+        resp.StatusCode.Should().Be(HttpStatusCode.OK);
+        resp.Content.Headers.ContentType!.MediaType.Should().Be("image/jpeg");
+        (await resp.Content.ReadAsByteArrayAsync()).Should().Equal(new byte[] { 1, 2, 3 });
+    }
+
+    [Fact]
+    public async Task GET_photo_content_returns_404_when_missing()
+    {
+        var c = _fx.CreateAuthorizedClient();
+        var resp = await c.GetAsync("/api/photos/missing/content");
+        resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
     private sealed record PhotoListItem(string Id, string DonorId, string Category, int OrderIndex, string? Url);
