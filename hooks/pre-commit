@@ -2,25 +2,57 @@
 # Pre-commit hook: scan staged changes for secrets via gitleaks.
 # Activate per clone: git config core.hooksPath hooks
 
-set -e
-
-# Prefer native gitleaks if available (faster startup than Docker).
+# Prefer native gitleaks (fastest, no container overhead).
 if command -v gitleaks >/dev/null 2>&1; then
     gitleaks protect --staged --redact --no-banner
     exit $?
 fi
 
-# Fallback to Docker — slower but no install needed.
+# Fallback to Docker — slower, but no native install needed.
 if command -v docker >/dev/null 2>&1; then
     REPO_ROOT="$(git rev-parse --show-toplevel)"
+    # Refuse repo paths with shell-special chars before interpolating into -v.
+    case "$REPO_ROOT" in
+        *[$'\n\t,;`$()<>|&"\\']*)
+            echo "pre-commit: repo path has unsafe chars for docker mount: $REPO_ROOT" >&2
+            exit 1
+            ;;
+    esac
+    # Pinned image tag (update deliberately, not via :latest drift).
+    # Hardened: no network, read-only fs, read-only repo mount, all caps dropped,
+    # no privilege escalation, non-root in container.
     docker run --rm \
-        -v "${REPO_ROOT}:/repo" \
+        --network=none \
+        --read-only \
+        --cap-drop=ALL \
+        --security-opt=no-new-privileges \
+        --user "$(id -u):$(id -g)" \
+        -v "${REPO_ROOT}:/repo:ro" \
         --workdir /repo \
-        zricethezav/gitleaks:latest \
+        zricethezav/gitleaks:v8.30.1 \
         protect --staged --redact --no-banner
     exit $?
 fi
 
-echo "⚠ pre-commit: neither 'gitleaks' nor 'docker' found in PATH. Skipping secret scan."
-echo "  Install gitleaks (winget install gitleaks.gitleaks) for protection on this commit."
-exit 0
+# Neither tool — fail-CLOSED by default. Block the commit; force an explicit
+# install or opt-out so missing scanner is never silently allowed.
+if [[ "${ALLOW_MISSING_GITLEAKS:-}" == "1" ]]; then
+    echo "pre-commit: gitleaks/docker missing; ALLOW_MISSING_GITLEAKS=1 set, proceeding without scan" >&2
+    exit 0
+fi
+
+cat >&2 <<'EOF'
+pre-commit: secret-scan unavailable, commit blocked.
+
+Install one of:
+  winget install gitleaks.gitleaks                       # Windows
+  brew install gitleaks                                  # macOS
+  https://github.com/gitleaks/gitleaks/releases/latest   # Linux
+
+Or install Docker (the hook will fall back to it automatically).
+
+Bypass options:
+  ALLOW_MISSING_GITLEAKS=1 git commit ...   # one-off: proceed without scan
+  git commit --no-verify ...                 # disable ALL pre-commit hooks
+EOF
+exit 1

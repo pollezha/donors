@@ -48,7 +48,12 @@ brew install gitleaks                     # macOS
 git config core.hooksPath hooks
 ```
 
-Хук блокирует commit, если в staged-файлах найден приватный ключ, AWS/GCP/GitHub-токен и т.п. Если gitleaks не установлен, есть fallback на Docker (`zricethezav/gitleaks:latest`); если и Docker нет — хук тихо пропустит скан с предупреждением (НЕ блокирует).
+Хук блокирует commit, если в staged-файлах найден приватный ключ, AWS/GCP/GitHub-токен и т.п. Если gitleaks не установлен, есть fallback на Docker (`zricethezav/gitleaks:v8.30.1`, образ запускается в read-only sandbox без сети). Если **ни gitleaks, ни Docker** нет — хук **блокирует commit** (fail-closed); чтобы временно пропустить:
+
+```bash
+ALLOW_MISSING_GITLEAKS=1 git commit -m "..."   # одноразовый opt-out
+git commit --no-verify -m "..."                 # отключить ВСЕ pre-commit хуки
+```
 
 ## Сгенерировать bcrypt-хеш пароля
 
