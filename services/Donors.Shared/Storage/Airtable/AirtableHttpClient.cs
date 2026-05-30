@@ -29,4 +29,27 @@ public sealed class AirtableHttpClient
         var s = await resp.Content.ReadAsStringAsync(ct);
         return JsonDocument.Parse(s);
     }
+
+    public async Task<JsonDocument> ListRecordsAsync(string table,
+        string? filterByFormula = null,
+        int pageSize = 100,
+        string? offset = null,
+        (string Field, string Direction)? sort = null,
+        CancellationToken ct = default)
+    {
+        var qs = new List<string>();
+        if (filterByFormula is not null)
+            qs.Add($"filterByFormula={Uri.EscapeDataString(filterByFormula)}");
+        qs.Add($"pageSize={pageSize}");
+        if (offset is not null) qs.Add($"offset={Uri.EscapeDataString(offset)}");
+        if (sort is { } s)
+        {
+            qs.Add($"sort%5B0%5D%5Bfield%5D={Uri.EscapeDataString(s.Field)}");
+            qs.Add($"sort%5B0%5D%5Bdirection%5D={Uri.EscapeDataString(s.Direction)}");
+        }
+        var url = $"{_opt.DataBaseUrl}/{_opt.BaseId}/{table}?{string.Join('&', qs)}";
+        using var resp = await _http.GetAsync(url, ct);
+        resp.EnsureSuccessStatusCode();
+        return JsonDocument.Parse(await resp.Content.ReadAsStringAsync(ct));
+    }
 }
