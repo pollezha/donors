@@ -31,7 +31,43 @@ public sealed class AirtablePhotoRepository : IPhotoRepository
     }
 
     public Task<Photo?> GetByIdAsync(string id, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<Photo> UploadAsync(string donorId, PhotoCategory category, int orderIndex, Stream content, string fileName, string contentType, CancellationToken ct = default) => throw new NotImplementedException();
+    public async Task<Photo> UploadAsync(string donorId, PhotoCategory category, int orderIndex,
+        Stream content, string fileName, string contentType, CancellationToken ct = default)
+    {
+        // 1) Create metadata record
+        var fields = new Dictionary<string, object?>
+        {
+            ["DonorId"] = new[] { donorId },
+            ["Category"] = category.ToString(),
+            ["OrderIndex"] = orderIndex,
+        };
+        string newId;
+        using (var doc = await _api.CreateRecordAsync(_opt.PhotosTable, fields, ct))
+            newId = doc.RootElement.GetProperty("id").GetString()!;
+
+        // 2) Upload attachment to content API
+        using var ms = new MemoryStream();
+        await content.CopyToAsync(ms, ct);
+        var base64 = Convert.ToBase64String(ms.ToArray());
+
+        var body = System.Text.Json.JsonSerializer.Serialize(new
+        {
+            contentType,
+            filename = fileName,
+            file = base64,
+        });
+        var uploadUrl = $"{_opt.ContentBaseUrl}/{_opt.BaseId}/{newId}/{_opt.PhotoFieldId}/uploadAttachment";
+        using var req = new HttpRequestMessage(HttpMethod.Post, uploadUrl)
+        {
+            Content = new System.Net.Http.StringContent(body, System.Text.Encoding.UTF8, "application/json"),
+        };
+        req.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", _opt.ApiKey);
+        using var resp = await _content.SendAsync(req, ct);
+        resp.EnsureSuccessStatusCode();
+        var respJson = await resp.Content.ReadAsStringAsync(ct);
+        using var afterDoc = System.Text.Json.JsonDocument.Parse(respJson);
+        return PhotoMapper.FromAirtable(afterDoc.RootElement);
+    }
     public Task<Stream?> OpenContentAsync(string id, CancellationToken ct = default) => throw new NotImplementedException();
     public Task<bool> DeleteAsync(string id, CancellationToken ct = default) => throw new NotImplementedException();
 }

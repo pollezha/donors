@@ -36,4 +36,45 @@ public class AirtablePhotoRepositoryTests
         var url = handler.Requests.Single().RequestUri!.ToString();
         Uri.UnescapeDataString(url).Should().Contain("FIND('recD',ARRAYJOIN({DonorId}))");
     }
+
+    [Fact]
+    public async Task UploadAsync_creates_record_then_uploads_attachment()
+    {
+        var dataHandler = new FakeHttpHandler()
+            .Enqueue(HttpStatusCode.OK, """
+              {"id":"recNew","createdTime":"2026-05-28T00:00:00.000Z",
+               "fields":{"DonorId":["recD"],"Category":"Main","OrderIndex":0}}
+            """);
+        var contentHandler = new FakeHttpHandler()
+            .Enqueue(HttpStatusCode.OK, """
+              {"id":"recNew","createdTime":"2026-05-28T00:00:00.000Z",
+               "fields":{"DonorId":["recD"],"Category":"Main","OrderIndex":0,
+                         "Url":[{"id":"a","url":"https://content/x.jpg","type":"image/jpeg"}]}}
+            """);
+
+        var dataClient = new HttpClient(dataHandler);
+        var contentClient = new HttpClient(contentHandler);
+        var api = new AirtableHttpClient(dataClient, Options.Create(Opts()));
+        var repo = new AirtablePhotoRepository(api, Options.Create(Opts()), contentClient);
+
+        using var fileStream = new MemoryStream(new byte[] { 1, 2, 3, 4 });
+        var photo = await repo.UploadAsync("recD",
+            Donors.Shared.Storage.Models.PhotoCategory.Main, 0,
+            fileStream, "x.jpg", "image/jpeg");
+
+        photo.Id.Should().Be("recNew");
+        photo.Url.Should().Be("https://content/x.jpg");
+
+        dataHandler.Requests.Single().Method.Should().Be(HttpMethod.Post);
+        dataHandler.RequestBodies.Single().Should().Contain("\"Category\":\"Main\"");
+
+        var uploadReq = contentHandler.Requests.Single();
+        uploadReq.Method.Should().Be(HttpMethod.Post);
+        uploadReq.RequestUri!.ToString().Should()
+            .Be("https://content.example/v0/app/recNew/fldP/uploadAttachment");
+        contentHandler.RequestBodies.Single().Should()
+            .Contain("\"contentType\":\"image/jpeg\"")
+            .And.Contain("\"filename\":\"x.jpg\"")
+            .And.Contain("\"file\":\"AQIDBA==\"");
+    }
 }
