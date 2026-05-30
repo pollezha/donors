@@ -101,4 +101,47 @@ public class AirtableDonorRepositoryTests
         handler.RequestBodies.Single().Should().Contain("\"Name\":\"New\"");
         handler.RequestBodies.Single().Should().Contain("\"DonorType\":\"Egg\"");
     }
+
+    [Fact]
+    public async Task UpdateAsync_patches_fields_and_returns_updated()
+    {
+        var handler = new FakeHttpHandler().Enqueue(HttpStatusCode.OK, """
+            {"id":"rec1","createdTime":"2026-05-28T00:00:00.000Z",
+             "fields":{"Name":"Renamed","DonorType":"Sperm"}}
+        """);
+        var http = new HttpClient(handler);
+        var client = new AirtableHttpClient(http, Options.Create(Opts()));
+        var repo = new AirtableDonorRepository(client, Options.Create(Opts()));
+
+        var updated = await repo.UpdateAsync("rec1", new Donors.Shared.Storage.Models.Donor
+        {
+            Name = "Renamed",
+            DonorType = Donors.Shared.Storage.Models.DonorType.Sperm,
+        });
+
+        updated.Should().NotBeNull();
+        updated!.Name.Should().Be("Renamed");
+    }
+
+    [Fact]
+    public async Task UpdateAsync_returns_null_on_404()
+    {
+        var handler = new FakeHttpHandler().Enqueue(HttpStatusCode.NotFound, "{}");
+        var http = new HttpClient(handler);
+        var client = new AirtableHttpClient(http, Options.Create(Opts()));
+        var repo = new AirtableDonorRepository(client, Options.Create(Opts()));
+
+        (await repo.UpdateAsync("recX", new Donors.Shared.Storage.Models.Donor { Name = "X", DonorType = Donors.Shared.Storage.Models.DonorType.Sperm })).Should().BeNull();
+    }
+
+    [Fact]
+    public async Task DeleteAsync_returns_true_on_success()
+    {
+        var handler = new FakeHttpHandler().Enqueue(HttpStatusCode.OK, "{\"deleted\":true,\"id\":\"rec1\"}");
+        var http = new HttpClient(handler);
+        var client = new AirtableHttpClient(http, Options.Create(Opts()));
+        var repo = new AirtableDonorRepository(client, Options.Create(Opts()));
+
+        (await repo.DeleteAsync("rec1")).Should().BeTrue();
+    }
 }
