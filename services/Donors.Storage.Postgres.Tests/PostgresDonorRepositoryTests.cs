@@ -41,4 +41,57 @@ public class PostgresDonorRepositoryTests : IClassFixture<PostgresContainerFixtu
     {
         (await NewRepo().GetByIdAsync("nope")).Should().BeNull();
     }
+
+    [Fact]
+    public async Task ListAsync_filters_by_type_and_search_with_real_total()
+    {
+        var repo = NewRepo();
+        await repo.CreateAsync(new Donor { Name = "NIKITA", DonorType = DonorType.Sperm });
+        await repo.CreateAsync(new Donor { Name = "MARIA",  DonorType = DonorType.Egg });
+        await repo.CreateAsync(new Donor { Name = "NICK",   DonorType = DonorType.Sperm });
+
+        var page = await NewRepo().ListAsync(
+            new DonorFilter { Search = "ni", DonorType = DonorType.Sperm },
+            DonorSort.Default,
+            new PageRequest(1, 10));
+
+        page.Items.Select(d => d.Name).Should().BeEquivalentTo(new[] { "NIKITA", "NICK" });
+        page.Total.Should().Be(2);
+        page.PageNumber.Should().Be(1);
+        page.PageSize.Should().Be(10);
+    }
+
+    [Fact]
+    public async Task ListAsync_filters_by_multivalue_and_tags()
+    {
+        var repo = NewRepo();
+        await repo.CreateAsync(new Donor { Name = "A", DonorType = DonorType.Sperm, Eyes = "Green", Tags = new[] { "tall" } });
+        await repo.CreateAsync(new Donor { Name = "B", DonorType = DonorType.Sperm, Eyes = "Blue",  Tags = new[] { "short" } });
+        await repo.CreateAsync(new Donor { Name = "C", DonorType = DonorType.Sperm, Eyes = "Brown", Tags = new[] { "tall", "fit" } });
+
+        var byEyes = await NewRepo().ListAsync(
+            new DonorFilter { Eyes = new[] { "Green", "Blue" } }, DonorSort.Default, new PageRequest(1, 10));
+        byEyes.Items.Select(d => d.Name).Should().BeEquivalentTo(new[] { "A", "B" });
+
+        var byTags = await NewRepo().ListAsync(
+            new DonorFilter { Tags = new[] { "tall" } }, DonorSort.Default, new PageRequest(1, 10));
+        byTags.Items.Select(d => d.Name).Should().BeEquivalentTo(new[] { "A", "C" });
+    }
+
+    [Fact]
+    public async Task ListAsync_sorts_and_paginates()
+    {
+        var repo = NewRepo();
+        await repo.CreateAsync(new Donor { Name = "A", DonorType = DonorType.Sperm, Age = 20 });
+        await repo.CreateAsync(new Donor { Name = "B", DonorType = DonorType.Sperm, Age = 40 });
+        await repo.CreateAsync(new Donor { Name = "C", DonorType = DonorType.Sperm, Age = 30 });
+
+        var page1 = await NewRepo().ListAsync(
+            new DonorFilter(),
+            new DonorSort(DonorSortField.Age, SortOrder.Asc),
+            new PageRequest(1, 2));
+
+        page1.Items.Select(d => d.Age).Should().Equal(20, 30);
+        page1.Total.Should().Be(3);
+    }
 }
