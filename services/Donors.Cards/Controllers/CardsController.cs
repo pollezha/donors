@@ -17,4 +17,36 @@ public sealed class CardsController : ControllerBase
         var d = await _repo.GetByIdAsync(id, ct);
         return d is null ? NotFound() : Ok(CardDto.FromDomain(d));
     }
+
+    [HttpGet]
+    public async Task<ActionResult<object>> List([FromQuery] CardListQuery q, CancellationToken ct)
+    {
+        var filter = new Donors.Shared.Storage.Filters.DonorFilter
+        {
+            Search = q.Search,
+            DonorType = q.Type,
+        };
+        var sortField = q.SortBy?.ToLowerInvariant() switch
+        {
+            "createdat" => Donors.Shared.Storage.Filters.DonorSortField.CreatedAt,
+            "age" => Donors.Shared.Storage.Filters.DonorSortField.Age,
+            "height" => Donors.Shared.Storage.Filters.DonorSortField.Height,
+            "name" => Donors.Shared.Storage.Filters.DonorSortField.Name,
+            _ => Donors.Shared.Storage.Filters.DonorSortField.UpdatedAt,
+        };
+        var sortOrder = string.Equals(q.Order, "asc", StringComparison.OrdinalIgnoreCase)
+            ? Donors.Shared.Storage.Filters.SortOrder.Asc
+            : Donors.Shared.Storage.Filters.SortOrder.Desc;
+        var sort = new Donors.Shared.Storage.Filters.DonorSort(sortField, sortOrder);
+        var pageReq = new Donors.Shared.Storage.Filters.PageRequest(q.Page, q.PageSize);
+
+        var page = await _repo.ListAsync(filter, sort, pageReq, ct);
+        return Ok(new
+        {
+            items = page.Items.Select(CardDto.FromDomain).ToArray(),
+            page = page.PageNumber,
+            pageSize = page.PageSize,
+            total = page.Total,
+        });
+    }
 }

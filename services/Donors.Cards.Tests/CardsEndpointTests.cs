@@ -41,4 +41,24 @@ public class CardsEndpointTests : IClassFixture<CardsTestFixture>
         var resp = await c.GetAsync("/api/cards/anything");
         resp.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }
+
+    [Fact]
+    public async Task GET_cards_returns_page_filtered_by_type_and_search()
+    {
+        _fx.Repo.Store.Clear();
+        _fx.Repo.Store["r1"] = new Donor { Id = "r1", Name = "NIKITA", DonorType = DonorType.Sperm };
+        _fx.Repo.Store["r2"] = new Donor { Id = "r2", Name = "MARIA",  DonorType = DonorType.Egg };
+        _fx.Repo.Store["r3"] = new Donor { Id = "r3", Name = "NICK",   DonorType = DonorType.Sperm };
+
+        var c = _fx.CreateAuthorizedClient();
+        var resp = await c.GetAsync("/api/cards?search=ni&type=Sperm&page=1&pageSize=10");
+        resp.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var json = await resp.Content.ReadFromJsonAsync<PageEnvelope>();
+        json!.Items.Select(x => x.Id).Should().BeEquivalentTo(new[] { "r1", "r3" });
+        json.Page.Should().Be(1);
+        json.PageSize.Should().Be(10);
+    }
+
+    private sealed record PageEnvelope(IReadOnlyList<CardDto> Items, int Page, int PageSize, int Total);
 }
