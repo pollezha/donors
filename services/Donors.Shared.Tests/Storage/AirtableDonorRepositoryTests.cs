@@ -79,4 +79,26 @@ public class AirtableDonorRepositoryTests
         decoded.Should().Contain("{DonorType}='Sperm'");
         decoded.Should().Contain("OR({Eyes}='Green',{Eyes}='Blue')");
     }
+
+    [Fact]
+    public async Task CreateAsync_posts_fields_and_returns_donor_with_id()
+    {
+        var handler = new FakeHttpHandler().Enqueue(HttpStatusCode.OK, """
+            {"id":"recNew","createdTime":"2026-05-28T00:00:00.000Z",
+             "fields":{"Name":"New","DonorType":"Egg"}}
+        """);
+        var http = new HttpClient(handler);
+        var client = new AirtableHttpClient(http, Options.Create(Opts()));
+        var repo = new AirtableDonorRepository(client, Options.Create(Opts()));
+
+        var created = await repo.CreateAsync(new Donors.Shared.Storage.Models.Donor
+        {
+            Name = "New",
+            DonorType = Donors.Shared.Storage.Models.DonorType.Egg,
+        });
+
+        created.Id.Should().Be("recNew");
+        handler.RequestBodies.Single().Should().Contain("\"Name\":\"New\"");
+        handler.RequestBodies.Single().Should().Contain("\"DonorType\":\"Egg\"");
+    }
 }

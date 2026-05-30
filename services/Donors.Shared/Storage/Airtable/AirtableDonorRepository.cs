@@ -78,7 +78,12 @@ public sealed class AirtableDonorRepository : IDonorRepository
             _ => $"AND({string.Join(',', clauses)})",
         };
     }
-    public Task<Donor> CreateAsync(Donor donor, CancellationToken ct = default) => throw new NotImplementedException();
+    public async Task<Donor> CreateAsync(Donor donor, CancellationToken ct = default)
+    {
+        var fields = DonorMapper.ToAirtableFields(donor);
+        using var doc = await _http.CreateRecordAsync(_opt.DonorsTable, fields, ct);
+        return DonorMapper.FromAirtable(doc.RootElement);
+    }
     public Task<Donor?> UpdateAsync(string id, Donor donor, CancellationToken ct = default) => throw new NotImplementedException();
     public Task<bool> DeleteAsync(string id, CancellationToken ct = default) => throw new NotImplementedException();
 }
