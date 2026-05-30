@@ -102,5 +102,24 @@ public class CardsEndpointTests : IClassFixture<CardsTestFixture>
         resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
+    [Fact]
+    public async Task DELETE_card_removes_and_returns_204()
+    {
+        _fx.Repo.Store["r1"] = new Donor { Id = "r1", Name = "X", DonorType = DonorType.Sperm };
+        var c = _fx.CreateAuthorizedClient();
+
+        var resp = await c.DeleteAsync("/api/cards/r1");
+        resp.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        _fx.Repo.Store.ContainsKey("r1").Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task DELETE_card_returns_404_when_missing()
+    {
+        var c = _fx.CreateAuthorizedClient();
+        var resp = await c.DeleteAsync("/api/cards/missing");
+        resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
     private sealed record PageEnvelope(IReadOnlyList<CardDto> Items, int Page, int PageSize, int Total);
 }

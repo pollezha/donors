@@ -64,4 +64,11 @@ public sealed class CardsController : ControllerBase
         var updated = await _repo.UpdateAsync(id, req.ToDomain(), ct);
         return updated is null ? NotFound() : Ok(CardDto.FromDomain(updated));
     }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> Delete(string id, CancellationToken ct)
+    {
+        var ok = await _repo.DeleteAsync(id, ct);
+        return ok ? NoContent() : NotFound();
+    }
 }
