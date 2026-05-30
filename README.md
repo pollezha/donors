@@ -34,6 +34,22 @@
 dotnet test
 ```
 
+## Pre-commit hook (защита от случайной утечки секретов)
+
+В репо есть `hooks/pre-commit`, который перед каждым коммитом сканирует staged-изменения через [gitleaks](https://github.com/gitleaks/gitleaks). После клона активируй его один раз:
+
+```bash
+# 1. Установить gitleaks (один из вариантов)
+winget install gitleaks.gitleaks          # Windows
+brew install gitleaks                     # macOS
+# Linux: см. github.com/gitleaks/gitleaks/releases
+
+# 2. Указать git, что hooks/ — наша папка с hook'ами (per clone)
+git config core.hooksPath hooks
+```
+
+Хук блокирует commit, если в staged-файлах найден приватный ключ, AWS/GCP/GitHub-токен и т.п. Если gitleaks не установлен, есть fallback на Docker (`zricethezav/gitleaks:latest`); если и Docker нет — хук тихо пропустит скан с предупреждением (НЕ блокирует).
+
 ## Сгенерировать bcrypt-хеш пароля
 
 ```bash

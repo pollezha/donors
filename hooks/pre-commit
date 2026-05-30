@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Pre-commit hook: scan staged changes for secrets via gitleaks.
+# Activate per clone: git config core.hooksPath hooks
+
+set -e
+
+# Prefer native gitleaks if available (faster startup than Docker).
+if command -v gitleaks >/dev/null 2>&1; then
+    gitleaks protect --staged --redact --no-banner
+    exit $?
+fi
+
+# Fallback to Docker — slower but no install needed.
+if command -v docker >/dev/null 2>&1; then
+    REPO_ROOT="$(git rev-parse --show-toplevel)"
+    docker run --rm \
+        -v "${REPO_ROOT}:/repo" \
+        --workdir /repo \
+        zricethezav/gitleaks:latest \
+        protect --staged --redact --no-banner
+    exit $?
+fi
+
+echo "⚠ pre-commit: neither 'gitleaks' nor 'docker' found in PATH. Skipping secret scan."
+echo "  Install gitleaks (winget install gitleaks.gitleaks) for protection on this commit."
+exit 0
