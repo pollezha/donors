@@ -18,3 +18,51 @@ services:
         required: true
         format: raw
     restart: unless-stopped
+
+  cards:
+    build:
+      context: .
+      dockerfile: services/Donors.Cards/Dockerfile
+    image: donors-cards:dev
+    container_name: donors-cards
+    ports:
+      - "8082:8082"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Jwt__Issuer: donors-auth
+      Jwt__Audience: donors
+      Jwt__LifetimeDays: "7"
+      Airtable__DonorsTable: Donors
+      Airtable__PhotosTable: Photos
+      Airtable__DataBaseUrl: https://api.airtable.com/v0
+      Airtable__ContentBaseUrl: https://content.airtable.com/v0
+      Cors__Origins__0: http://localhost:5173
+    env_file:
+      - path: .env.local
+        required: true
+        format: raw
+    restart: unless-stopped
+
+  photos:
+    build:
+      context: .
+      dockerfile: services/Donors.Photos/Dockerfile
+    image: donors-photos:dev
+    container_name: donors-photos
+    ports:
+      - "8083:8083"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Jwt__Issuer: donors-auth
+      Jwt__Audience: donors
+      Jwt__LifetimeDays: "7"
+      Airtable__DonorsTable: Donors
+      Airtable__PhotosTable: Photos
+      Airtable__DataBaseUrl: https://api.airtable.com/v0
+      Airtable__ContentBaseUrl: https://content.airtable.com/v0
+      Cors__Origins__0: http://localhost:5173
+    env_file:
+      - path: .env.local
+        required: true
+        format: raw
+    restart: unless-stopped

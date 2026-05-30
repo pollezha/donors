@@ -2,17 +2,20 @@
 
 Личный SPA-каталог доноров. Backend: ASP.NET Core 8 микросервисы. Frontend: Vue 3 (см. далее в планах).
 
-## Локальный запуск (текущий этап — только auth)
+## Локальный запуск (auth + cards + photos)
 
 1. Создай файл `.env.local` в корне репо (он в `.gitignore`, не закоммитится) с такими переменными:
 
    | Переменная | Что | Пример |
    |---|---|---|
-   | `Jwt__SigningKey` | Секрет подписи JWT, **≥ 32 байт** случайных данных | `openssl rand -base64 32` |
-   | `Admin__Login` | Логин админа | `admin` |
-   | `Admin__PasswordHash` | bcrypt-хеш пароля (см. ниже) | `$2a$12$...` |
+   | `Jwt__SigningKey` | Секрет подписи JWT, **≥ 32 байт** случайных данных. Один и тот же для всех трёх сервисов | `openssl rand -base64 32` |
+   | `Admin__Login` | Логин админа (только `auth`) | `admin` |
+   | `Admin__PasswordHash` | bcrypt-хеш пароля (см. ниже, только `auth`) | `$2a$12$...` |
+   | `Airtable__ApiKey` | Personal Access Token Airtable (`cards`/`photos`) | `pat...` |
+   | `Airtable__BaseId` | ID базы Airtable (`cards`/`photos`) | `app...` |
+   | `Airtable__PhotoFieldId` | ID поля-вложения на таблице Photos (`photos`, нужен для `content.airtable.com`) | `fld...` |
 
-   Также (на будущее, для следующих сервисов): `AIRTABLE_API_KEY`, `AIRTABLE_BASE_ID`.
+   Все переменные читаются из `.env.local` через `env_file` в `docker-compose.yml` (формат `raw` — имена в ASP.NET-нотации с `__`). Имена таблиц/URL Airtable заданы дефолтами прямо в compose (`Airtable__DonorsTable=Donors`, `Airtable__PhotosTable=Photos`); переопредели их в `environment:` при необходимости.
 
 2. Опционально для локальной разработки скопируй `docker-compose.override.yml.example` → `docker-compose.override.yml` (тоже gitignored), чтобы переключить контейнер в `ASPNETCORE_ENVIRONMENT=Development`.
 
@@ -20,13 +23,19 @@
 
    ```bash
    docker compose up -d
-   curl http://localhost:8081/health    # → "ok"
+   curl http://localhost:8081/health    # auth   → "ok"
+   curl http://localhost:8082/health    # cards  → "ok"
+   curl http://localhost:8083/health    # photos → "ok"
 
-   # Логин
+   # Логин (выдаёт JWT, который принимают cards и photos)
    curl -sX POST http://localhost:8081/api/auth/login \
      -H "Content-Type: application/json" \
      -d '{"login":"admin","password":"your-real-password"}'
    ```
+
+   Карточки и фото за JWT: `GET/POST/PUT/DELETE http://localhost:8082/api/cards`,
+   `GET/POST/DELETE http://localhost:8083/api/photos` (+ `GET /api/photos/{id}/content`).
+   Передавай `Authorization: Bearer <token>` из ответа логина.
 
 ## Запуск тестов
 

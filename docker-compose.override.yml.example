@@ -4,3 +4,9 @@ services:
   auth:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
+  cards:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+  photos:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
