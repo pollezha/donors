@@ -57,4 +57,11 @@ public sealed class CardsController : ControllerBase
         var dto = CardDto.FromDomain(saved);
         return Created($"/api/cards/{saved.Id}", dto);
     }
+
+    [HttpPut("{id}")]
+    public async Task<ActionResult<CardDto>> Update(string id, [FromBody] UpdateCardRequest req, CancellationToken ct)
+    {
+        var updated = await _repo.UpdateAsync(id, req.ToDomain(), ct);
+        return updated is null ? NotFound() : Ok(CardDto.FromDomain(updated));
+    }
 }

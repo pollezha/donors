@@ -81,5 +81,26 @@ public class CardsEndpointTests : IClassFixture<CardsTestFixture>
         resp.Headers.Location!.ToString().Should().EndWith($"/api/cards/{dto.Id}");
     }
 
+    [Fact]
+    public async Task PUT_card_updates_existing()
+    {
+        _fx.Repo.Store["r1"] = new Donor { Id = "r1", Name = "Old", DonorType = DonorType.Sperm };
+        var c = _fx.CreateAuthorizedClient();
+
+        var resp = await c.PutAsJsonAsync("/api/cards/r1", new { name = "New", donorType = "Sperm" });
+
+        resp.StatusCode.Should().Be(HttpStatusCode.OK);
+        var dto = await resp.Content.ReadFromJsonAsync<CardDto>();
+        dto!.Name.Should().Be("New");
+    }
+
+    [Fact]
+    public async Task PUT_card_returns_404_when_missing()
+    {
+        var c = _fx.CreateAuthorizedClient();
+        var resp = await c.PutAsJsonAsync("/api/cards/missing", new { name = "X", donorType = "Egg" });
+        resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
     private sealed record PageEnvelope(IReadOnlyList<CardDto> Items, int Page, int PageSize, int Total);
 }
