@@ -144,4 +144,24 @@ public class AirtableDonorRepositoryTests
 
         (await repo.DeleteAsync("rec1")).Should().BeTrue();
     }
+
+    [Fact]
+    public async Task ListAsync_escapes_quotes_and_backslashes_in_filter_values()
+    {
+        var handler = new FakeHttpHandler().Enqueue(HttpStatusCode.OK, "{\"records\":[]}");
+        var http = new HttpClient(handler);
+        var client = new AirtableHttpClient(http, Options.Create(Opts()));
+        var repo = new AirtableDonorRepository(client, Options.Create(Opts()));
+
+        await repo.ListAsync(
+            new Donors.Shared.Storage.Filters.DonorFilter { Search = @"O'Bri\an" },
+            DonorSort.Default,
+            new PageRequest(1, 10));
+
+        var decoded = Uri.UnescapeDataString(handler.Requests.Single().RequestUri!.ToString());
+        // Input O'Bri\an -> escape '\' first (\ -> \\) => O'Bri\\an
+        // -> then escape ' (' -> \') => O\'Bri\\an. So the quote gets ONE backslash,
+        // and the original backslash becomes TWO inside LOWER('...').
+        decoded.Should().Contain(@"SEARCH(LOWER('O\'Bri\\an'),LOWER({Name}&''))");
+    }
 }

@@ -36,7 +36,7 @@ public sealed class AirtableDonorRepository : IDonorRepository
             _opt.DonorsTable,
             filterByFormula: formula,
             pageSize: page.PageSize,
-            offset: null,
+            offset: null, // cursor-based pagination not yet implemented — only page 1 is returned (MVP).
             sort: (sort.Field.ToString(), sort.Order == SortOrder.Asc ? "asc" : "desc"),
             ct: ct);
 
@@ -44,6 +44,8 @@ public sealed class AirtableDonorRepository : IDonorRepository
         foreach (var rec in doc.RootElement.GetProperty("records").EnumerateArray())
             items.Add(DonorMapper.FromAirtable(rec));
 
+        // Total = current-page count only; Airtable list API returns no total-count.
+        // Callers must not derive page count from it (MVP).
         return new Page<Donor>(items, page.Page, page.PageSize, items.Count);
     }
 
@@ -52,14 +54,14 @@ public sealed class AirtableDonorRepository : IDonorRepository
         var clauses = new List<string>();
         if (!string.IsNullOrWhiteSpace(f.Search))
         {
-            var s = f.Search.Replace("'", @"\'");
+            var s = EscapeFormulaString(f.Search);
             clauses.Add($"SEARCH(LOWER('{s}'),LOWER({{Name}}&''))");
         }
         if (f.DonorType is { } dt) clauses.Add($"{{DonorType}}='{dt}'");
         void In(string field, IReadOnlyList<string>? values)
         {
             if (values is null || values.Count == 0) return;
-            var ors = values.Select(v => $"{{{field}}}='{v.Replace("'", @"\'")}'");
+            var ors = values.Select(v => $"{{{field}}}='{EscapeFormulaString(v)}'");
             clauses.Add($"OR({string.Join(',', ors)})");
         }
         In("AgeGroup", f.AgeGroups);
@@ -78,6 +80,17 @@ public sealed class AirtableDonorRepository : IDonorRepository
             _ => $"AND({string.Join(',', clauses)})",
         };
     }
+
+    // Escape a user-supplied value for embedding inside a single-quoted Airtable
+    // formula string literal. Backslash MUST be escaped before the quote, otherwise
+    // an input like a\'b becomes a\\'b and closes the string early.
+    // Note: '{' is NOT escaped — inside a quoted literal Airtable treats it as plain
+    // text (field references {Field} are only recognised outside quotes).
+    private static string EscapeFormulaString(string raw) =>
+        raw.Replace("\\", "\\\\")
+           .Replace("'", "\\'")
+           .Replace("\n", " ")
+           .Replace("\r", " ");
     public async Task<Donor> CreateAsync(Donor donor, CancellationToken ct = default)
     {
         var fields = DonorMapper.ToAirtableFields(donor);
