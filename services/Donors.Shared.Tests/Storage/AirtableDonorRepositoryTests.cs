@@ -1,5 +1,6 @@
 using System.Net;
 using Donors.Shared.Storage.Airtable;
+using Donors.Shared.Storage.Filters;
 using Donors.Shared.Tests.Testing;
 using FluentAssertions;
 using Microsoft.Extensions.Options;
@@ -43,5 +44,39 @@ public class AirtableDonorRepositoryTests
         var repo = new AirtableDonorRepository(client, Options.Create(Opts()));
 
         (await repo.GetByIdAsync("recX")).Should().BeNull();
+    }
+
+    [Fact]
+    public async Task ListAsync_builds_formula_and_returns_mapped_page()
+    {
+        var handler = new FakeHttpHandler().Enqueue(HttpStatusCode.OK, """
+            {"records":[
+              {"id":"r1","createdTime":"2026-05-28T00:00:00.000Z","fields":{"Name":"A","DonorType":"Sperm"}},
+              {"id":"r2","createdTime":"2026-05-28T00:00:00.000Z","fields":{"Name":"B","DonorType":"Sperm"}}
+            ]}
+        """);
+        var http = new HttpClient(handler);
+        var client = new AirtableHttpClient(http, Options.Create(Opts()));
+        var repo = new AirtableDonorRepository(client, Options.Create(Opts()));
+
+        var page = await repo.ListAsync(
+            new DonorFilter
+            {
+                Search = "ni",
+                DonorType = Donors.Shared.Storage.Models.DonorType.Sperm,
+                Eyes = new[] { "Green", "Blue" },
+            },
+            DonorSort.Default,
+            new PageRequest(1, 2));
+
+        page.Items.Should().HaveCount(2);
+        page.PageNumber.Should().Be(1);
+        page.PageSize.Should().Be(2);
+        var url = handler.Requests.Single().RequestUri!.ToString();
+        var decoded = Uri.UnescapeDataString(url);
+        decoded.Should().Contain("AND(");
+        decoded.Should().Contain("SEARCH(LOWER('ni'),LOWER({Name}&''))");
+        decoded.Should().Contain("{DonorType}='Sperm'");
+        decoded.Should().Contain("OR({Eyes}='Green',{Eyes}='Blue')");
     }
 }
