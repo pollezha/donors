@@ -68,8 +68,50 @@ public sealed class PostgresDonorRepository : IDonorRepository
         var items = rows.Select(PostgresDonorMapper.ToDomain).ToArray();
         return new Page<Donor>(items, page.Page, page.PageSize, total);
     }
-    public Task<Donor?> UpdateAsync(string id, Donor donor, CancellationToken ct = default)
-        => throw new NotImplementedException();
-    public Task<bool> DeleteAsync(string id, CancellationToken ct = default)
-        => throw new NotImplementedException();
+    public async Task<Donor?> UpdateAsync(string id, Donor donor, CancellationToken ct = default)
+    {
+        var row = await _db.Donors.FirstOrDefaultAsync(d => d.Id == id, ct);
+        if (row is null) return null;
+
+        var updated = PostgresDonorMapper.ToRow(donor);
+        row.ExternalId = updated.ExternalId;
+        row.Name = updated.Name;
+        row.DonorType = updated.DonorType;
+        row.Gender = updated.Gender;
+        row.Age = updated.Age;
+        row.AgeGroup = updated.AgeGroup;
+        row.Height = updated.Height;
+        row.HeightGroup = updated.HeightGroup;
+        row.Blood = updated.Blood;
+        row.Eyes = updated.Eyes;
+        row.Hair = updated.Hair;
+        row.Passport = updated.Passport;
+        row.Location = updated.Location;
+        row.MoreInformation = updated.MoreInformation;
+        row.Analysis = updated.Analysis;
+        row.AMH = updated.AMH;
+        row.Eggs = updated.Eggs;
+        row.Tags = updated.Tags;
+        row.Price = updated.Price;
+        row.Source = updated.Source;
+        row.Contacts = updated.Contacts;
+        row.Notes = updated.Notes;
+        row.OwnerNotes = updated.OwnerNotes;
+        row.VideoUrl = updated.VideoUrl;
+        row.PhotoIds = updated.PhotoIds;
+        row.UpdatedAt = DateTime.UtcNow;
+        // Id and CreatedAt are preserved.
+
+        await _db.SaveChangesAsync(ct);
+        return PostgresDonorMapper.ToDomain(row);
+    }
+
+    public async Task<bool> DeleteAsync(string id, CancellationToken ct = default)
+    {
+        var row = await _db.Donors.FirstOrDefaultAsync(d => d.Id == id, ct);
+        if (row is null) return false;
+        _db.Donors.Remove(row);
+        await _db.SaveChangesAsync(ct);
+        return true;
+    }
 }

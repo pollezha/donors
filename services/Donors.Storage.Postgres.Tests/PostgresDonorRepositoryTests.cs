@@ -94,4 +94,40 @@ public class PostgresDonorRepositoryTests : IClassFixture<PostgresContainerFixtu
         page1.Items.Select(d => d.Age).Should().Equal(20, 30);
         page1.Total.Should().Be(3);
     }
+
+    [Fact]
+    public async Task UpdateAsync_updates_existing_and_returns_it()
+    {
+        var created = await NewRepo().CreateAsync(new Donor { Name = "Old", DonorType = DonorType.Sperm, Age = 1 });
+
+        var updated = await NewRepo().UpdateAsync(created.Id, new Donor
+        {
+            Name = "New", DonorType = DonorType.Sperm, Age = 42, Tags = new[] { "x" },
+        });
+
+        updated.Should().NotBeNull();
+        updated!.Name.Should().Be("New");
+        updated.Age.Should().Be(42);
+        updated.Tags.Should().Equal("x");
+
+        var fetched = await NewRepo().GetByIdAsync(created.Id);
+        fetched!.Name.Should().Be("New");
+    }
+
+    [Fact]
+    public async Task UpdateAsync_returns_null_when_missing()
+    {
+        (await NewRepo().UpdateAsync("nope", new Donor { Name = "X", DonorType = DonorType.Egg }))
+            .Should().BeNull();
+    }
+
+    [Fact]
+    public async Task DeleteAsync_removes_and_reports_bool()
+    {
+        var created = await NewRepo().CreateAsync(new Donor { Name = "Z", DonorType = DonorType.Sperm });
+
+        (await NewRepo().DeleteAsync(created.Id)).Should().BeTrue();
+        (await NewRepo().GetByIdAsync(created.Id)).Should().BeNull();
+        (await NewRepo().DeleteAsync(created.Id)).Should().BeFalse();
+    }
 }
