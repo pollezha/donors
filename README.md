@@ -4,17 +4,29 @@
 
 ## Локальный запуск (текущий этап — только auth)
 
-```bash
-cp .env.local.example .env.local
-# отредактируй .env.local
-docker compose up -d
-curl http://localhost:8081/health    # → "ok"
+1. Создай файл `.env.local` в корне репо (он в `.gitignore`, не закоммитится) с такими переменными:
 
-# Логин
-curl -sX POST http://localhost:8081/api/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"login":"admin","password":"correcthorsebatterystaple"}'
-```
+   | Переменная | Что | Пример |
+   |---|---|---|
+   | `Jwt__SigningKey` | Секрет подписи JWT, **≥ 32 байт** случайных данных | `openssl rand -base64 32` |
+   | `Admin__Login` | Логин админа | `admin` |
+   | `Admin__PasswordHash` | bcrypt-хеш пароля (см. ниже) | `$2a$12$...` |
+
+   Также (на будущее, для следующих сервисов): `AIRTABLE_API_KEY`, `AIRTABLE_BASE_ID`.
+
+2. Опционально для локальной разработки скопируй `docker-compose.override.yml.example` → `docker-compose.override.yml` (тоже gitignored), чтобы переключить контейнер в `ASPNETCORE_ENVIRONMENT=Development`.
+
+3. Запусти стек:
+
+   ```bash
+   docker compose up -d
+   curl http://localhost:8081/health    # → "ok"
+
+   # Логин
+   curl -sX POST http://localhost:8081/api/auth/login \
+     -H "Content-Type: application/json" \
+     -d '{"login":"admin","password":"your-real-password"}'
+   ```
 
 ## Запуск тестов
 
