@@ -27,5 +27,28 @@ public class PhotosEndpointTests : IClassFixture<PhotosTestFixture>
         arr!.Select(p => p.Id).Should().BeEquivalentTo(new[] { "p1", "p2" });
     }
 
+    [Fact]
+    public async Task POST_photo_uploads_and_returns_dto()
+    {
+        _fx.Repo.Store.Clear();
+        var c = _fx.CreateAuthorizedClient();
+
+        using var content = new MultipartFormDataContent();
+        var fileContent = new ByteArrayContent(new byte[] { 0xFF, 0xD8, 0xFF });
+        fileContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("image/jpeg");
+        content.Add(fileContent, "file", "x.jpg");
+        content.Add(new StringContent("d1"), "donorId");
+        content.Add(new StringContent("Main"), "category");
+        content.Add(new StringContent("0"), "orderIndex");
+
+        var resp = await c.PostAsync("/api/photos", content);
+
+        resp.StatusCode.Should().Be(HttpStatusCode.Created);
+        var dto = await resp.Content.ReadFromJsonAsync<PhotoListItem>();
+        dto!.DonorId.Should().Be("d1");
+        dto.Category.Should().Be("Main");
+        _fx.Repo.Bytes.Values.Single().Should().Equal(new byte[] { 0xFF, 0xD8, 0xFF });
+    }
+
     private sealed record PhotoListItem(string Id, string DonorId, string Category, int OrderIndex, string? Url);
 }
