@@ -95,6 +95,27 @@ public class CardsEndpointTests : IClassFixture<CardsTestFixture>
     }
 
     [Fact]
+    public async Task PUT_card_preserves_non_core_fields()
+    {
+        _fx.Repo.Store["rp"] = new Donor { Id = "rp", Name = "Old", DonorType = DonorType.Sperm, Age = 1 };
+        var c = _fx.CreateAuthorizedClient();
+
+        var resp = await c.PutAsJsonAsync("/api/cards/rp", new
+        {
+            name = "NewName",
+            donorType = "Sperm",
+            age = 42,
+            photoIds = new[] { "recPhoto1", "recPhoto2" },
+        });
+
+        resp.StatusCode.Should().Be(System.Net.HttpStatusCode.OK);
+        var dto = await resp.Content.ReadFromJsonAsync<CardDto>();
+        dto!.Name.Should().Be("NewName");
+        dto.Age.Should().Be(42);
+        dto.PhotoIds.Should().BeEquivalentTo(new[] { "recPhoto1", "recPhoto2" });
+    }
+
+    [Fact]
     public async Task PUT_card_returns_404_when_missing()
     {
         var c = _fx.CreateAuthorizedClient();
