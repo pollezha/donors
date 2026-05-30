@@ -37,6 +37,21 @@
    `GET/POST/DELETE http://localhost:8083/api/photos` (+ `GET /api/photos/{id}/content`).
    Передавай `Authorization: Bearer <token>` из ответа логина.
 
+## Локальная разработка на Postgres (без расхода лимитов Airtable)
+
+`cards` умеет работать с локальным Postgres вместо Airtable — карточки доноров не
+тратят квоту Airtable API. Фото (`photos`) всегда на Airtable.
+
+1. `cp docker-compose.override.yml.example docker-compose.override.yml`
+   (override уже содержит контейнер `postgres` и переключает `cards` на него:
+   `Storage__Provider=Postgres` + `ConnectionStrings__Donors`).
+2. `docker compose up -d` — поднимется `postgres`; `cards` на старте применит EF-миграции
+   и создаст таблицу `donors` автоматически.
+3. Проверка: `curl http://localhost:8082/health` → `"ok"`; CRUD по `/api/cards` идёт в Postgres.
+
+Переключатель: `Storage:Provider` = `Postgres` (dev) или `Airtable` (prod, по умолчанию).
+Прод-`docker-compose.yml` остаётся на Airtable — Postgres-контейнера там нет.
+
 ## Запуск тестов
 
 ```bash
