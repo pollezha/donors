@@ -56,4 +56,66 @@ public class AirtableHttpClientTests
         url.Should().Contain("sort%5B0%5D%5Bfield%5D=UpdatedAt");
         url.Should().Contain("sort%5B0%5D%5Bdirection%5D=desc");
     }
+
+    [Fact]
+    public async Task CreateRecordAsync_POSTs_fields_envelope()
+    {
+        var handler = new FakeHttpHandler().Enqueue(HttpStatusCode.OK,
+            "{\"id\":\"recNew\",\"fields\":{}}");
+        var http = new HttpClient(handler);
+        var client = new AirtableHttpClient(http, Options.Create(Opts()));
+
+        await client.CreateRecordAsync("Donors", new Dictionary<string, object?>
+        {
+            ["Name"] = "Nikita",
+            ["DonorType"] = "Sperm",
+        });
+
+        var req = handler.Requests.Single();
+        req.Method.Should().Be(HttpMethod.Post);
+        handler.RequestBodies.Single().Should()
+            .Contain("\"fields\"")
+            .And.Contain("\"Name\":\"Nikita\"")
+            .And.Contain("\"DonorType\":\"Sperm\"");
+    }
+
+    [Fact]
+    public async Task UpdateRecordAsync_PATCHes_record()
+    {
+        var handler = new FakeHttpHandler().Enqueue(HttpStatusCode.OK,
+            "{\"id\":\"rec1\",\"fields\":{}}");
+        var http = new HttpClient(handler);
+        var client = new AirtableHttpClient(http, Options.Create(Opts()));
+
+        await client.UpdateRecordAsync("Donors", "rec1",
+            new Dictionary<string, object?> { ["Name"] = "Updated" });
+
+        var req = handler.Requests.Single();
+        req.Method.Should().Be(HttpMethod.Patch);
+        req.RequestUri!.ToString().Should().EndWith("/Donors/rec1");
+        handler.RequestBodies.Single().Should().Contain("\"Name\":\"Updated\"");
+    }
+
+    [Fact]
+    public async Task DeleteRecordAsync_DELETEs_record_returns_true_on_success()
+    {
+        var handler = new FakeHttpHandler().Enqueue(HttpStatusCode.OK,
+            "{\"deleted\":true,\"id\":\"rec1\"}");
+        var http = new HttpClient(handler);
+        var client = new AirtableHttpClient(http, Options.Create(Opts()));
+
+        var ok = await client.DeleteRecordAsync("Donors", "rec1");
+        ok.Should().BeTrue();
+        handler.Requests.Single().Method.Should().Be(HttpMethod.Delete);
+    }
+
+    [Fact]
+    public async Task DeleteRecordAsync_returns_false_on_404()
+    {
+        var handler = new FakeHttpHandler().Enqueue(HttpStatusCode.NotFound, "{}");
+        var http = new HttpClient(handler);
+        var client = new AirtableHttpClient(http, Options.Create(Opts()));
+
+        (await client.DeleteRecordAsync("Donors", "rec1")).Should().BeFalse();
+    }
 }

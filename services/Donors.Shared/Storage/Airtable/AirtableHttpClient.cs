@@ -52,4 +52,39 @@ public sealed class AirtableHttpClient
         resp.EnsureSuccessStatusCode();
         return JsonDocument.Parse(await resp.Content.ReadAsStringAsync(ct));
     }
+
+    public async Task<JsonDocument> CreateRecordAsync(string table,
+        IReadOnlyDictionary<string, object?> fields, CancellationToken ct = default)
+    {
+        var url = $"{_opt.DataBaseUrl}/{_opt.BaseId}/{table}";
+        var body = JsonSerializer.Serialize(new { fields });
+        using var content = new StringContent(body, Encoding.UTF8, "application/json");
+        using var resp = await _http.PostAsync(url, content, ct);
+        resp.EnsureSuccessStatusCode();
+        return JsonDocument.Parse(await resp.Content.ReadAsStringAsync(ct));
+    }
+
+    public async Task<JsonDocument> UpdateRecordAsync(string table, string recordId,
+        IReadOnlyDictionary<string, object?> fields, CancellationToken ct = default)
+    {
+        var url = $"{_opt.DataBaseUrl}/{_opt.BaseId}/{table}/{recordId}";
+        var body = JsonSerializer.Serialize(new { fields });
+        using var req = new HttpRequestMessage(HttpMethod.Patch, url)
+        {
+            Content = new StringContent(body, Encoding.UTF8, "application/json"),
+        };
+        using var resp = await _http.SendAsync(req, ct);
+        resp.EnsureSuccessStatusCode();
+        return JsonDocument.Parse(await resp.Content.ReadAsStringAsync(ct));
+    }
+
+    public async Task<bool> DeleteRecordAsync(string table, string recordId,
+        CancellationToken ct = default)
+    {
+        var url = $"{_opt.DataBaseUrl}/{_opt.BaseId}/{table}/{recordId}";
+        using var resp = await _http.DeleteAsync(url, ct);
+        if (resp.StatusCode == System.Net.HttpStatusCode.NotFound) return false;
+        resp.EnsureSuccessStatusCode();
+        return true;
+    }
 }
