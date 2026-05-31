@@ -1,6 +1,11 @@
 # Copy to docker-compose.override.yml for local development.
 # Compose v2 auto-merges override.yml on top of docker-compose.yml.
 # By default the base file runs Postgres + local blob storage.
+#
+# REQUIRED before `docker compose up`: set POSTGRES_PASSWORD in your shell or
+# in a .env file in the repo root (compose interpolates ${POSTGRES_PASSWORD}
+# from there — NOT from .env.local). Example:
+#   echo "POSTGRES_PASSWORD=your-secret" >> .env   # .env is git-ignored
 services:
   auth:
     environment:

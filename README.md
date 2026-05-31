@@ -6,16 +6,23 @@
 
 1. Создай файл `.env.local` в корне репо (он в `.gitignore`, не закоммитится) с такими переменными:
 
+   **Обязательные (стандартный стек — Postgres):**
+
    | Переменная | Что | Пример |
    |---|---|---|
    | `Jwt__SigningKey` | Секрет подписи JWT, **≥ 32 байт** случайных данных. Один и тот же для всех трёх сервисов | `openssl rand -base64 32` |
    | `Admin__Login` | Логин админа (только `auth`) | `admin` |
    | `Admin__PasswordHash` | bcrypt-хеш пароля (см. ниже, только `auth`) | `$2a$12$...` |
-   | `Airtable__ApiKey` | Personal Access Token Airtable (`cards`/`photos`) | `pat...` |
-   | `Airtable__BaseId` | ID базы Airtable (`cards`/`photos`) | `app...` |
-   | `Airtable__PhotoFieldId` | ID поля-вложения на таблице Photos (`photos`, нужен для `content.airtable.com`) | `fld...` |
 
-   Все переменные читаются из `.env.local` через `env_file` в `docker-compose.yml` (формат `raw` — имена в ASP.NET-нотации с `__`). Имена таблиц/URL Airtable заданы дефолтами прямо в compose (`Airtable__DonorsTable=Donors`, `Airtable__PhotosTable=Photos`); переопредели их в `environment:` при необходимости.
+   **Airtable (опционально — только при `Storage:Provider=Airtable`):**
+
+   | Переменная | Что | Пример |
+   |---|---|---|
+   | `Airtable__ApiKey` | Personal Access Token Airtable (`cards`/`photos`); только при `Storage:Provider=Airtable` | `pat...` |
+   | `Airtable__BaseId` | ID базы Airtable (`cards`/`photos`); только при `Storage:Provider=Airtable` | `app...` |
+   | `Airtable__PhotoFieldId` | ID поля-вложения на таблице Photos (`photos`); только при `Storage:Provider=Airtable` | `fld...` |
+
+   Все переменные выше читаются из `.env.local` через `env_file` в `docker-compose.yml` (формат `raw` — имена в ASP.NET-нотации с `__`).
 
 2. Опционально для локальной разработки скопируй `docker-compose.override.yml.example` → `docker-compose.override.yml` (тоже gitignored), чтобы переключить контейнер в `ASPNETCORE_ENVIRONMENT=Development`.
 
@@ -44,6 +51,7 @@
 - `docker compose up -d` поднимает `postgres`, `auth`, `cards`, `photos`. На старте `cards`/`photos` применяют EF-миграции (создают таблицы `donors`/`photos`). Фото сохраняются в том `donors-photos` (`/data/photos` в контейнере).
 - Проверка: `curl http://localhost:8082/health` и `:8083/health` → `"ok"`. Фото доступны через прокси `GET /api/photos/{id}/content`.
 - `.env.local` должен содержать `Jwt__SigningKey` (≥32 байт) и для auth — `Admin__Login`/`Admin__PasswordHash`.
+- **`POSTGRES_PASSWORD`** — пароль Postgres. Docker Compose подставляет `${POSTGRES_PASSWORD}` в `docker-compose.yml` из переменных окружения оболочки или файла `.env` в корне репо (это стандартный механизм интерполяции Compose; **не** из `.env.local`, который передаётся только внутрь контейнеров через `env_file`). Задай перед запуском: экспортируй переменную (`export POSTGRES_PASSWORD=...` / `$env:POSTGRES_PASSWORD=...`) или создай файл `.env` в корне репо (он в `.gitignore`) со строкой `POSTGRES_PASSWORD=<пароль>`. Без этой переменной `docker compose up` упадёт с понятной ошибкой.
 
 **Переключатели:**
 - `Storage:Provider` = `Postgres` (дефолт) | `Airtable` (нужны `Airtable__ApiKey`/`BaseId`/`PhotoFieldId` в `.env.local`).
