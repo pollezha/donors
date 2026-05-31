@@ -1,6 +1,6 @@
 <template>
   <section class="border-b border-neutral-200 py-4">
-    <h3 class="font-semibold mb-2">{{ t("modal.section.internal") }}</h3>
+    <h3 class="text-xs font-semibold uppercase tracking-wide text-neutral-500 mb-3">{{ t("modal.section.internal") }}</h3>
     <EditField label="Source" :model-value="donor.source" :editing="editing" @update:model-value="donor.source = $event as any" />
     <EditField label="Contacts" :model-value="donor.contacts" :editing="editing" kind="textarea" @update:model-value="donor.contacts = $event as any" />
     <EditField label="Notes" :model-value="donor.notes" :editing="editing" kind="textarea" @update:model-value="donor.notes = $event as any" />

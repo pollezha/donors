@@ -28,10 +28,10 @@ const props = defineProps<{
 }>();
 defineEmits<{ "update:values": [v: string[]] }>();
 const pillClass = computed(() =>
-  `whitespace-nowrap rounded-full px-3 py-1.5 border ${
+  `whitespace-nowrap rounded-full px-3 py-2 text-sm border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/70 focus-visible:ring-offset-1 min-h-[40px] inline-flex items-center ${
     props.values.length > 0
-      ? "bg-neutral-900 text-white border-neutral-900"
-      : "bg-white text-neutral-800 border-neutral-300 hover:bg-neutral-100"
+      ? "bg-neutral-900 text-white border-neutral-900 hover:bg-neutral-800"
+      : "bg-white text-neutral-800 border-neutral-300 hover:bg-neutral-50"
   }`,
 );
 </script>

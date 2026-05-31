@@ -1,6 +1,6 @@
 <template>
   <section class="border-b border-neutral-200 py-4">
-    <h3 class="font-semibold mb-2">{{ t("modal.section.physical") }}</h3>
+    <h3 class="text-xs font-semibold uppercase tracking-wide text-neutral-500 mb-3">{{ t("modal.section.physical") }}</h3>
     <EditField label="Height" :model-value="donor.height" :editing="editing" kind="number" @update:model-value="donor.height = $event as any" />
     <EditField label="Blood" :model-value="donor.blood" :editing="editing" kind="select" :options="BLOOD" :label-fn="(k) => t(`blood.${k}`)" @update:model-value="donor.blood = $event as any" />
     <EditField label="Eyes" :model-value="donor.eyes" :editing="editing" kind="select" :options="EYES" :label-fn="(k) => t(`eyes.${k}`)" @update:model-value="donor.eyes = $event as any" />

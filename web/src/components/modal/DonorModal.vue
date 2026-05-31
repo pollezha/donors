@@ -9,24 +9,32 @@
     <Transition name="slide" appear>
       <div class="relative h-full w-full sm:max-w-xl lg:max-w-2xl bg-white shadow-2xl flex flex-col">
         <!-- Fixed header -->
-        <header class="flex items-center justify-between gap-2 p-4 border-b shrink-0">
-          <h2 class="text-lg font-semibold truncate">
+        <header class="flex items-center justify-between gap-2 p-4 border-b border-neutral-200 shadow-sm shrink-0">
+          <h2 class="text-lg font-semibold tracking-tight truncate">
             {{ donors.currentLoading ? t("common.loading") : (draft.name || t("modal.newDonor")) }}
           </h2>
           <div v-if="!donors.currentLoading" class="flex items-center gap-2 shrink-0">
             <button v-if="!editing && props.id !== 'new'"
-              class="rounded-lg border border-red-300 px-3 py-1.5 text-sm text-red-600 hover:bg-red-50"
+              class="rounded-lg border border-red-300 px-3.5 py-2 text-sm font-medium text-red-600 hover:bg-red-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500/70 focus-visible:ring-offset-1"
               @click="deleteDonor">{{ t("modal.delete") }}</button>
             <button v-if="!editing"
-              class="rounded-lg border px-3 py-1.5 text-sm hover:bg-neutral-50"
+              class="rounded-lg border border-neutral-300 px-3.5 py-2 text-sm font-medium hover:bg-neutral-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/70 focus-visible:ring-offset-1"
               @click="editing = true">{{ t("modal.edit") }}</button>
             <template v-else>
-              <button class="rounded-lg border px-3 py-1.5 text-sm" @click="cancel">{{ t("modal.cancel") }}</button>
-              <button class="rounded-lg bg-neutral-900 text-white px-3 py-1.5 text-sm" :disabled="saving" @click="save">{{ saving ? "…" : t("modal.save") }}</button>
+              <button
+                class="rounded-lg border border-neutral-300 px-3.5 py-2 text-sm font-medium hover:bg-neutral-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/70 focus-visible:ring-offset-1"
+                @click="cancel">{{ t("modal.cancel") }}</button>
+              <button
+                class="rounded-lg bg-neutral-900 text-white px-3.5 py-2 text-sm font-medium hover:bg-neutral-800 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/70 focus-visible:ring-offset-1 disabled:opacity-50"
+                :disabled="saving" @click="save">{{ saving ? "…" : t("modal.save") }}</button>
             </template>
-            <button class="ml-1 p-1 text-neutral-500 hover:text-neutral-900" aria-label="Close" @click="$emit('close')">✕</button>
+            <button
+              class="ml-1 p-2 rounded-lg text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/70 focus-visible:ring-offset-1"
+              aria-label="Close" @click="$emit('close')">✕</button>
           </div>
-          <button v-else class="p-1 text-neutral-500 hover:text-neutral-900" aria-label="Close" @click="$emit('close')">✕</button>
+          <button v-else
+            class="p-2 rounded-lg text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/70 focus-visible:ring-offset-1"
+            aria-label="Close" @click="$emit('close')">✕</button>
         </header>
 
         <!-- Single scroll area (photo on top, fields below) -->

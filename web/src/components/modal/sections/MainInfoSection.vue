@@ -1,6 +1,6 @@
 <template>
   <section v-if="editing" class="border-b border-neutral-200 py-4">
-    <h3 class="font-semibold mb-2">{{ t("modal.section.main") }}</h3>
+    <h3 class="text-xs font-semibold uppercase tracking-wide text-neutral-500 mb-3">{{ t("modal.section.main") }}</h3>
     <EditField :label="t('card.name')" :model-value="donor.name" :editing="editing" kind="text"
       @update:model-value="donor.name = ($event as string | null) ?? ''" />
     <EditField :label="t('card.gender')" :model-value="donor.gender" :editing="editing" kind="select"

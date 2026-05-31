@@ -1,6 +1,6 @@
 <template>
   <section class="border-b border-neutral-200 py-4">
-    <h3 class="font-semibold mb-2">{{ t("modal.section.tags") }}</h3>
+    <h3 class="text-xs font-semibold uppercase tracking-wide text-neutral-500 mb-3">{{ t("modal.section.tags") }}</h3>
 
     <!-- View mode: chips or dash -->
     <div v-if="!editing" class="flex flex-wrap gap-2">

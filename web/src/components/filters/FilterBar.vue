@@ -47,7 +47,7 @@
 
     <button
       v-if="store.hasActive"
-      class="whitespace-nowrap rounded-full px-3 py-1.5 border border-neutral-300 bg-white text-sm text-neutral-700 hover:bg-neutral-100"
+      class="whitespace-nowrap rounded-full px-3 py-2 border border-neutral-300 bg-white text-sm text-neutral-700 hover:bg-neutral-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/70 focus-visible:ring-offset-1 min-h-[40px]"
       @click="store.reset()"
     >
       ✕ {{ t("filter.reset") }}

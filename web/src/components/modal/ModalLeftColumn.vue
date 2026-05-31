@@ -58,14 +58,14 @@
     <template v-if="!editing">
       <div class="grid grid-cols-2 gap-3 mt-4">
         <Stat :label="t('card.type')" :value="t(`donorType.${donor.donorType}`)" />
-        <Stat :label="t('card.ageGroup')" :value="donor.ageGroup ?? '—'" />
-        <Stat :label="t('card.heightGroup')" :value="donor.heightGroup ?? '—'" />
-        <Stat :label="t('card.extId')" :value="String(donor.externalId ?? '—')" />
+        <Stat :label="t('card.ageGroup')" :value="donor.ageGroup ?? '—'" class-value="tabular-nums" />
+        <Stat :label="t('card.heightGroup')" :value="donor.heightGroup ?? '—'" class-value="tabular-nums" />
+        <Stat :label="t('card.extId')" :value="String(donor.externalId ?? '—')" class-value="tabular-nums" />
       </div>
 
-      <div class="mt-4 rounded-xl bg-white p-4 border">
-        <div class="text-xs uppercase text-neutral-500">{{ t("card.price") }}</div>
-        <div class="text-2xl font-semibold text-emerald-600">{{ donor.price || "—" }}</div>
+      <div class="mt-4 rounded-xl bg-white p-4 border border-neutral-200">
+        <div class="text-xs font-semibold uppercase tracking-wide text-neutral-500">{{ t("card.price") }}</div>
+        <div class="text-2xl font-semibold text-emerald-600 tabular-nums mt-1">{{ donor.price || "—" }}</div>
       </div>
     </template>
   </aside>

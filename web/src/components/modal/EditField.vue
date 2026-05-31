@@ -7,19 +7,19 @@
       </template>
       <template v-else>
         <select v-if="kind === 'select'" :value="modelValue ?? ''" @change="emit('update:modelValue', ($event.target as HTMLSelectElement).value || null)"
-          class="w-full rounded-lg border px-2 py-1 text-sm">
+          class="w-full rounded-lg border border-neutral-300 px-2 py-1.5 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/70 focus-visible:ring-offset-1 transition-shadow">
           <option value="">—</option>
           <option v-for="o in options" :key="o" :value="o">{{ labelFn ? labelFn(o) : o }}</option>
         </select>
         <textarea v-else-if="kind === 'textarea'" :value="modelValue ?? ''"
           @input="emit('update:modelValue', ($event.target as HTMLTextAreaElement).value || null)"
-          class="w-full rounded-lg border px-2 py-1 text-sm min-h-[6rem]" />
+          class="w-full rounded-lg border border-neutral-300 px-2 py-1.5 text-sm min-h-[6rem] focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/70 focus-visible:ring-offset-1 transition-shadow" />
         <input v-else :type="kind === 'number' ? 'number' : 'text'" :value="modelValue ?? ''"
           @input="emit('update:modelValue',
             kind === 'number'
               ? (Number(($event.target as HTMLInputElement).value) || null)
               : ($event.target as HTMLInputElement).value || null)"
-          class="w-full rounded-lg border px-2 py-1 text-sm" />
+          class="w-full rounded-lg border border-neutral-300 px-2 py-1.5 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/70 focus-visible:ring-offset-1 transition-shadow" />
       </template>
     </div>
   </div>

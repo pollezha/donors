@@ -1,6 +1,6 @@
 <template>
   <section class="border-b border-neutral-200 py-4" v-if="donor.videoUrl || editing">
-    <h3 class="font-semibold mb-2">{{ t("modal.section.video") }}</h3>
+    <h3 class="text-xs font-semibold uppercase tracking-wide text-neutral-500 mb-3">{{ t("modal.section.video") }}</h3>
     <div v-if="!editing && donor.videoUrl">
       <video :src="donor.videoUrl" controls class="w-full rounded-lg" />
     </div>

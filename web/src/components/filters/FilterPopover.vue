@@ -10,7 +10,7 @@
       >
         <input
           v-if="searchable" v-model="query" type="search" placeholder="Search…"
-          class="w-full mb-2 rounded-lg border border-neutral-200 px-2 py-1 text-sm"
+          class="w-full mb-2 rounded-lg border border-neutral-200 px-2 py-1 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/70 focus-visible:ring-offset-1"
         />
         <ul class="space-y-1">
           <li v-for="opt in filtered" :key="opt">
