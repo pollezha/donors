@@ -4,8 +4,8 @@
     <InternalSection :donor="donor" :editing="editing" />
     <PhysicalSection :donor="donor" :editing="editing" />
     <MedicalSection :donor="donor" :editing="editing" />
-    <TagsSection :donor="donor" :editing="editing" />
     <MoreInfoSection :donor="donor" :editing="editing" />
+    <TagsSection :donor="donor" :editing="editing" />
     <VideoSection :donor="donor" :editing="editing" />
     <GallerySection
       :donor="donor"
