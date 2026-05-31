@@ -20,7 +20,7 @@
 
           <div class="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-0">
             <ModalLeftColumn :donor="draft" :editing="editing" :photos="photos" @photo-uploaded="onPhotoUploaded" />
-            <ModalRightColumn :donor="draft" :editing="editing" :photos="photos" />
+            <ModalRightColumn :donor="draft" :editing="editing" :photos="photos" @photo-uploaded="onPhotoUploaded" />
           </div>
         </template>
       </div>
@@ -89,6 +89,8 @@ async function save() {
       : await updateCard(props.id, { ...draft.value });
     if (c) {
       editing.value = false;
+      donors.current = c;
+      draft.value = { ...c };
       emit("saved", c);
       donors.fetchList({ ...(donors as any).$state, donorType: null, search: "", page: 1, pageSize: 24 } as any);
     }
