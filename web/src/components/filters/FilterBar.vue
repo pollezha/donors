@@ -1,5 +1,5 @@
 <template>
-  <div class="flex items-center gap-2 overflow-x-auto py-3 [-webkit-overflow-scrolling:touch] [scrollbar-width:thin]">
+  <div class="flex items-center gap-2 overflow-x-auto py-3 pr-2 [-webkit-overflow-scrolling:touch] [scrollbar-width:thin]">
     <!-- DonorType (single-select shown via two checkable options) -->
     <FilterPill
       :label="t('filter.donorType')"
