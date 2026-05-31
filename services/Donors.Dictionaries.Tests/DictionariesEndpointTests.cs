@@ -44,7 +44,7 @@ public class DictionariesEndpointTests : IClassFixture<DictionariesTestFixture>
     }
 
     [Fact]
-    public async Task GET_api_dictionaries_country_entries_have_code()
+    public async Task GET_api_dictionaries_country_entries_have_code_and_id()
     {
         var client = _fx.CreateAuthorizedClient();
         var resp = await client.GetAsync("/api/dictionaries");
@@ -59,10 +59,15 @@ public class DictionariesEndpointTests : IClassFixture<DictionariesTestFixture>
             c.TryGetProperty("value", out var v) && v.GetString() == "Russia");
         russia.ValueKind.Should().NotBe(JsonValueKind.Undefined, "Russia should be in country list");
         russia.GetProperty("code").GetString().Should().Be("RU");
+
+        // id must be a non-empty UUID string
+        russia.TryGetProperty("id", out var idProp).Should().BeTrue("each entry must have an id");
+        idProp.GetString().Should().NotBeNullOrEmpty();
+        Guid.TryParse(idProp.GetString(), out _).Should().BeTrue("id must be a valid GUID");
     }
 
     [Fact]
-    public async Task GET_api_dictionaries_eyes_returns_eyes_list()
+    public async Task GET_api_dictionaries_eyes_returns_eyes_list_with_id()
     {
         var client = _fx.CreateAuthorizedClient();
         var resp = await client.GetAsync("/api/dictionaries/eyes");
@@ -73,6 +78,8 @@ public class DictionariesEndpointTests : IClassFixture<DictionariesTestFixture>
         using var doc = JsonDocument.Parse(json);
         var entries = doc.RootElement.EnumerateArray().ToList();
         entries.Should().NotBeEmpty();
-        entries.All(e => e.TryGetProperty("value", out _)).Should().BeTrue();
+        entries.All(e => e.TryGetProperty("value", out _)).Should().BeTrue("all entries have value");
+        entries.All(e => e.TryGetProperty("id", out _)).Should().BeTrue("all entries have id");
+        entries.All(e => Guid.TryParse(e.GetProperty("id").GetString(), out _)).Should().BeTrue("all ids are valid GUIDs");
     }
 }

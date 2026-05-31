@@ -19,6 +19,7 @@ public sealed class PostgresDictionaryRepository : IDictionaryRepository
 
         return rows.Select(r => new DictionaryEntry
         {
+            Id = r.Id,
             Key = r.Key,
             Value = r.Value,
             Code = r.Code,

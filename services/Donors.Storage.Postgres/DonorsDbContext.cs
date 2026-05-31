@@ -1,4 +1,5 @@
 using System.Globalization;
+using Donors.Shared;
 using Microsoft.EntityFrameworkCore;
 
 namespace Donors.Storage.Postgres;
@@ -33,12 +34,29 @@ public sealed class DonorsDbContext : DbContext
 
         var dict = modelBuilder.Entity<DictionaryRow>();
         dict.ToTable("dictionary_entries");
-        dict.HasKey(d => new { d.Key, d.Value });
-        dict.Property(d => d.Key).HasMaxLength(32);
-        dict.Property(d => d.Value).HasMaxLength(128);
-        dict.Property(d => d.Code).HasMaxLength(8).IsRequired(false);
-        dict.HasIndex(d => d.Key);
+        dict.HasKey(d => d.Id);
+        dict.Property(d => d.Id).HasColumnType("uuid");
+        dict.Property(d => d.Key).HasMaxLength(32).IsRequired();
+        dict.Property(d => d.Value).HasMaxLength(128).IsRequired();
+        dict.Property(d => d.Code).HasMaxLength(32).IsRequired();
+        dict.HasIndex(d => new { d.Key, d.Code }).IsUnique();
+        dict.HasIndex(d => new { d.Key, d.Value }).IsUnique();
         dict.HasData(BuildSeedData());
+    }
+
+    /// <summary>Slug rule: lowercase, strip parens, replace '+' with '-plus', replace trailing '-' with '-minus',
+    /// replace spaces with '-'. Examples: "Green"→"green", "A(1)+"→"a1-plus", "AB(4)-"→"ab4-minus".</summary>
+    internal static string ToSlug(string value)
+    {
+        var s = value.ToLowerInvariant();
+        bool endsPlus  = s.EndsWith('+');
+        bool endsMinus = s.EndsWith('-');
+        // strip parens and sign chars
+        s = s.Replace("(", "").Replace(")", "").TrimEnd('+', '-');
+        if (endsPlus)  s += "-plus";
+        if (endsMinus) s += "-minus";
+        s = s.Replace(" ", "-");
+        return s;
     }
 
     private static DictionaryRow[] BuildSeedData()
@@ -48,19 +66,49 @@ public sealed class DonorsDbContext : DbContext
         // eyes
         var eyes = new[] { "Amber", "Blue", "Brown", "Green", "Grey", "Hazel", "Black" };
         for (var i = 0; i < eyes.Length; i++)
-            rows.Add(new DictionaryRow { Key = "eyes", Value = eyes[i], Code = null, SortOrder = i });
+        {
+            var code = ToSlug(eyes[i]);
+            rows.Add(new DictionaryRow
+            {
+                Id = DeterministicGuid.Create($"eyes|{code}"),
+                Key = "eyes",
+                Value = eyes[i],
+                Code = code,
+                SortOrder = i,
+            });
+        }
 
         // hair
         var hair = new[] { "Black", "Blonde", "Brown", "Brunette", "Auburn", "Red", "Chestnut", "Grey", "White", "Bald" };
         for (var i = 0; i < hair.Length; i++)
-            rows.Add(new DictionaryRow { Key = "hair", Value = hair[i], Code = null, SortOrder = i });
+        {
+            var code = ToSlug(hair[i]);
+            rows.Add(new DictionaryRow
+            {
+                Id = DeterministicGuid.Create($"hair|{code}"),
+                Key = "hair",
+                Value = hair[i],
+                Code = code,
+                SortOrder = i,
+            });
+        }
 
         // blood
         var blood = new[] { "A(1)+", "A(2)+", "B(3)+", "AB(4)+", "A(1)-", "A(2)-", "B(3)-", "AB(4)-" };
         for (var i = 0; i < blood.Length; i++)
-            rows.Add(new DictionaryRow { Key = "blood", Value = blood[i], Code = null, SortOrder = i });
+        {
+            var code = ToSlug(blood[i]);
+            rows.Add(new DictionaryRow
+            {
+                Id = DeterministicGuid.Create($"blood|{code}"),
+                Key = "blood",
+                Value = blood[i],
+                Code = code,
+                SortOrder = i,
+            });
+        }
 
-        // country — derive from ISO-3166-1 alpha-2 via RegionInfo
+        // country — ISO-3166-1 alpha-2; Code is the 2-letter ISO code (lowercase slug)
         var countryCodes = new[]
         {
             "AF","AL","DZ","AD","AO","AG","AR","AM","AU","AT","AZ","BS","BH","BD","BB","BY","BE","BZ","BJ","BT",
@@ -81,8 +129,10 @@ public sealed class DonorsDbContext : DbContext
             try
             {
                 var region = new RegionInfo(cc);
+                var slug = cc.ToLowerInvariant();
                 rows.Add(new DictionaryRow
                 {
+                    Id = DeterministicGuid.Create($"country|{slug}"),
                     Key = "country",
                     Value = region.EnglishName,
                     Code = cc,

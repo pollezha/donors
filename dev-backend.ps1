@@ -35,7 +35,8 @@ if (Test-Path $envFile) {
 $services = @(
   @{ name = "auth";   project = "services/Donors.Auth" },
   @{ name = "cards";  project = "services/Donors.Cards" },
-  @{ name = "photos"; project = "services/Donors.Photos" }
+  @{ name = "photos"; project = "services/Donors.Photos" },
+  @{ name = "dictionaries"; project = "services/Donors.Dictionaries" }
 )
 foreach ($s in $services) {
   $proj = Join-Path $root $s.project
