@@ -1,1 +1,1 @@
-<template><div>Donors</div></template>
+<template><router-view /></template>
