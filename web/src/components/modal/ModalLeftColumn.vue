@@ -1,7 +1,7 @@
 <template>
   <aside class="bg-neutral-50 p-5 lg:sticky lg:top-0 lg:h-[80vh] lg:overflow-y-auto">
     <div class="relative aspect-[3/4] rounded-xl overflow-hidden bg-neutral-200">
-      <img v-if="mainUrl" :src="mainUrl" class="absolute inset-0 w-full h-full object-cover" />
+      <AuthedImage v-if="mainUrl" :src="mainUrl" class="absolute inset-0 w-full h-full object-cover" />
       <div v-else class="absolute inset-0 grid place-items-center text-neutral-400 text-sm">no main photo</div>
       <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
       <div v-if="donor.passport"
@@ -39,6 +39,7 @@ import { photoContentUrl } from "@/api/photos";
 import { passportToFlag } from "@/lib/flag-emoji";
 import PhotoUpload from "@/components/photo/PhotoUpload.vue";
 import Stat from "@/components/ui/Stat.vue";
+import AuthedImage from "@/components/ui/AuthedImage.vue";
 
 const props = defineProps<{ donor: CardDto; editing: boolean; photos: PhotoDto[] }>();
 defineEmits<{ "photo-uploaded": [p: PhotoDto] }>();

@@ -2,11 +2,10 @@
   <RouterLink :to="{ query: { ...currentQuery, donor: card.id } }"
     class="block rounded-2xl overflow-hidden bg-white shadow-sm hover:shadow-md transition border border-neutral-200">
     <div class="relative aspect-[4/3] bg-neutral-200">
-      <img
+      <AuthedImage
         v-if="mainPhotoUrl"
         :src="mainPhotoUrl" :alt="card.name"
         class="absolute inset-0 w-full h-full object-cover"
-        loading="lazy"
       />
       <div v-else class="absolute inset-0 grid place-items-center text-neutral-400 text-sm">no photo</div>
       <!-- gradient -->
@@ -44,6 +43,7 @@ import type { CardDto } from "@/api/types";
 import { passportToFlag } from "@/lib/flag-emoji";
 import { photoContentUrl } from "@/api/photos";
 import Pill from "@/components/ui/Pill.vue";
+import AuthedImage from "@/components/ui/AuthedImage.vue";
 
 const props = defineProps<{ card: CardDto }>();
 const { t } = useI18n();
