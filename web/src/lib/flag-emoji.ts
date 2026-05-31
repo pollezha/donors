@@ -1,7 +1,4 @@
-const COUNTRY_TO_CC: Record<string, string> = {
-  Russia: "RU", Ukraine: "UA", Belarus: "BY", Kazakhstan: "KZ",
-  Thailand: "TH", China: "CN", Vietnam: "VN",
-};
+import { COUNTRY_TO_CC } from "./dictionaries";
 
 export function passportToFlag(passport: string | null | undefined): string {
   if (!passport) return "🌐";

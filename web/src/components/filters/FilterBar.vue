@@ -22,18 +22,18 @@
       @update:values="(v) => (store.blood = v)"
     />
     <FilterPill
-      :label="t('filter.eyes')" :values="store.eyes ?? []" :options="EYES" searchable
-      :label-fn="(k) => t(`eyes.${k}`)"
+      :label="t('filter.eyes')" :values="store.eyes ?? []" :options="EYE_COLORS" searchable
+      :label-fn="(k) => enumLabel('eyes', k)"
       @update:values="(v) => (store.eyes = v)"
     />
     <FilterPill
-      :label="t('filter.hair')" :values="store.hair ?? []" :options="HAIR" searchable
-      :label-fn="(k) => t(`hair.${k}`)"
+      :label="t('filter.hair')" :values="store.hair ?? []" :options="HAIR_COLORS" searchable
+      :label-fn="(k) => enumLabel('hair', k)"
       @update:values="(v) => (store.hair = v)"
     />
     <FilterPill
-      :label="t('filter.passport')" :values="store.passport ?? []" :options="PASSPORT" searchable
-      :label-fn="(k) => t(`passport.${k}`)"
+      :label="t('filter.passport')" :values="store.passport ?? []" :options="PASSPORTS" searchable
+      :label-fn="(k) => enumLabel('passport', k)"
       @update:values="(v) => (store.passport = v)"
     />
     <FilterPill
@@ -60,14 +60,12 @@ import { useI18n } from "vue-i18n";
 import FilterPill from "./FilterPill.vue";
 import { useFiltersStore } from "@/stores/filters";
 import { AGE_GROUPS, HEIGHT_GROUPS } from "@/lib/groups";
+import { EYE_COLORS, HAIR_COLORS, PASSPORTS, LOCATIONS } from "@/lib/dictionaries";
+import { enumLabel } from "@/lib/enum-labels";
 
 defineProps<{ tagOptions: string[] }>();
 const { t } = useI18n();
 const store = useFiltersStore();
 
 const BLOOD_GROUPS  = ["A(1)+", "A(2)+", "B(3)+", "AB(4)+", "A(1)-", "A(2)-", "B(3)-", "AB(4)-"];
-const EYES          = ["Green", "Blue", "Brown", "Hazel", "Grey"];
-const HAIR          = ["Blonde", "Brunette", "Black", "Red", "Brown"];
-const PASSPORT      = ["Russia", "Ukraine", "Thailand", "China", "Vietnam", "Belarus", "Kazakhstan"];
-const LOCATIONS     = ["Vietnam", "Thailand", "Russia", "China"];
 </script>
