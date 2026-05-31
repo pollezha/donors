@@ -10,9 +10,17 @@ RUN dotnet publish services/Donors.Photos/Donors.Photos.csproj -c Release -o /ou
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
 WORKDIR /app
 COPY --from=build /out .
+# curl: for the HEALTHCHECK (the base image ships neither wget nor curl).
+# /data/photos: pre-create it owned by the non-root app user so the mounted named volume
+# inherits app ownership on first use — otherwise photo writes fail with "permission denied".
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/* \
+    && mkdir -p /data/photos \
+    && chown -R $APP_UID:$APP_UID /data/photos
 ENV ASPNETCORE_URLS=http://+:8083
 EXPOSE 8083
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-    CMD wget -qO- http://localhost:8083/health || exit 1
+    CMD curl -fsS http://localhost:8083/health || exit 1
 USER $APP_UID
 ENTRYPOINT ["dotnet", "Donors.Photos.dll"]

@@ -9,9 +9,13 @@ RUN dotnet publish services/Donors.Auth/Donors.Auth.csproj -c Release -o /out --
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
 WORKDIR /app
 COPY --from=build /out .
+# curl: for the HEALTHCHECK (the base image ships neither wget nor curl).
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
 ENV ASPNETCORE_URLS=http://+:8081
 EXPOSE 8081
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-    CMD wget -qO- http://localhost:8081/health || exit 1
+    CMD curl -fsS http://localhost:8081/health || exit 1
 USER $APP_UID
 ENTRYPOINT ["dotnet", "Donors.Auth.dll"]
