@@ -1,6 +1,6 @@
 <template>
   <RouterLink :to="{ query: { ...currentQuery, donor: card.id } }"
-    class="block rounded-2xl overflow-hidden bg-white shadow-card hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 border border-neutral-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/70 focus-visible:ring-offset-1">
+    class="group block rounded-2xl overflow-hidden bg-white shadow-card hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 border border-neutral-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/70 focus-visible:ring-offset-1">
     <div class="relative aspect-[4/3] bg-neutral-200 overflow-hidden">
       <AuthedImage
         v-if="mainPhotoUrl"
