@@ -33,7 +33,7 @@ export function parseFiltersFromQuery(q: Record<string, string | string[] | unde
   };
   for (const k of MULTI_KEYS) {
     const v = get(KEY_TO_QUERY[k]);
-    if (v) (result as Record<string, unknown>)[k] = v.split(",").filter(Boolean);
+    if (v) (result as unknown as Record<string, unknown>)[k] = v.split(",").filter(Boolean);
   }
   return result;
 }
@@ -42,7 +42,7 @@ export function filtersToQuery(f: FilterState): Record<string, string> {
   const out: Record<string, string> = {};
   if (f.donorType) out.type = f.donorType;
   for (const k of MULTI_KEYS) {
-    const v = (f as Record<string, unknown>)[k] as string[] | undefined;
+    const v = (f as unknown as Record<string, unknown>)[k] as string[] | undefined;
     if (v && v.length > 0) out[KEY_TO_QUERY[k]] = v.join(",");
   }
   if (f.search) out.search = f.search;
