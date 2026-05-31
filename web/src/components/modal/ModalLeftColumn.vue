@@ -36,8 +36,8 @@
 
       <!-- Passport flag badge -->
       <div v-if="donor.passport"
-        class="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-white/30 backdrop-blur px-2 py-1 text-xs text-white pointer-events-none">
-        <span>{{ flag }}</span><span class="font-medium uppercase">{{ ccShort }}</span>
+        class="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-black/55 px-2 py-1 text-xs font-medium text-white ring-1 ring-white/15 pointer-events-none">
+        <span>{{ flag }}</span>
       </div>
 
       <!-- Name / gender / age overlay -->
@@ -100,7 +100,6 @@ function onFileChange(e: Event) {
 }
 
 const flag = computed(() => dict.flagFor(props.donor.passport));
-const ccShort = computed(() => (dict.codeOf(props.donor.passport) ?? "").toUpperCase());
 const genderGlyph = computed(() =>
   props.donor.gender === "Male" ? "♂" : props.donor.gender === "Female" ? "♀" : "?");
 </script>

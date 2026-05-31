@@ -12,8 +12,8 @@
       <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
       <!-- nationality top-left -->
       <div v-if="card.passport"
-        class="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-white/30 backdrop-blur px-2 py-1 text-xs text-white">
-        <span>{{ flag }}</span><span class="font-medium uppercase">{{ ccShort }}</span>
+        class="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-black/55 px-2 py-1 text-xs font-medium text-white ring-1 ring-white/15">
+        <span>{{ flag }}</span>
       </div>
       <!-- name + gender + age overlay -->
       <div class="absolute bottom-3 left-4 right-4 text-white font-semibold tracking-wide text-base sm:text-lg">
@@ -50,7 +50,6 @@ const route = useRoute();
 const dict = useDictionariesStore();
 const currentQuery = computed(() => ({ ...route.query }));
 const flag = computed(() => dict.flagFor(props.card.passport));
-const ccShort = computed(() => (dict.codeOf(props.card.passport) ?? "").toUpperCase());
 const genderGlyph = computed(() =>
   props.card.gender === "Male" ? "♂" : props.card.gender === "Female" ? "♀" : "?");
 const mainPhotoUrl = computed(() => props.card.mainPhotoId ? photoContentUrl(props.card.mainPhotoId) : null);
