@@ -3,4 +3,8 @@
 @tailwind utilities;
 
 html, body, #app { height: 100%; }
-body { @apply bg-neutral-50 text-neutral-900 antialiased; }
+body { @apply bg-neutral-50 text-neutral-900 antialiased font-sans; font-feature-settings: "cv02", "cv03", "cv04", "cv11"; }
+
+@layer utilities {
+  .tabular-nums { font-variant-numeric: tabular-nums; }
+}
