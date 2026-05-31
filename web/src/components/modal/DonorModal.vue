@@ -3,9 +3,9 @@
     <div class="min-h-full grid place-items-center p-4">
       <div class="bg-white w-full max-w-5xl rounded-2xl shadow-2xl overflow-hidden">
         <div v-if="donors.currentLoading" class="p-12 text-center text-neutral-500">Loading…</div>
-        <template v-else-if="donor">
+        <template v-else-if="props.id === 'new' || donor">
           <header class="flex items-center justify-between p-4 border-b">
-            <h2 class="text-lg font-semibold">{{ donor.name }}</h2>
+            <h2 class="text-lg font-semibold">{{ draft.name || t("modal.newDonor") }}</h2>
             <div class="flex items-center gap-2">
               <button v-if="!editing"
                 class="rounded-lg border px-3 py-1 text-sm hover:bg-neutral-50"
@@ -32,6 +32,7 @@
 import { computed, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useDonorsStore } from "@/stores/donors";
+import { useFiltersStore } from "@/stores/filters";
 import { updateCard, createCard } from "@/api/cards";
 import { listPhotos, deletePhoto } from "@/api/photos";
 import type { CardDto, PhotoDto } from "@/api/types";
@@ -42,6 +43,7 @@ const props = defineProps<{ id: string }>();
 const emit = defineEmits<{ close: []; saved: [c: CardDto] }>();
 const { t } = useI18n();
 const donors = useDonorsStore();
+const filters = useFiltersStore();
 
 const donor = computed(() => donors.current);
 const draft = ref<CardDto>(emptyCard());
@@ -63,6 +65,7 @@ function emptyCard(): CardDto {
 
 onMounted(async () => {
   if (props.id === "new") {
+    donors.clearCurrent();
     editing.value = true;
     draft.value = emptyCard();
   } else {
@@ -78,7 +81,7 @@ watch(donor, (d) => { if (d) draft.value = { ...d }; });
 
 function cancel() {
   editing.value = false;
-  if (donor.value) draft.value = { ...donor.value };
+  if (props.id !== "new" && donor.value) draft.value = { ...donor.value };
 }
 
 async function save() {
@@ -101,7 +104,7 @@ async function save() {
       donors.current = c;
       draft.value = { ...c };
       emit("saved", c);
-      donors.fetchList({ ...(donors as any).$state, donorType: null, search: "", page: 1, pageSize: 24 } as any);
+      donors.fetchList({ ...filters.$state });
     }
   } finally { saving.value = false; }
 }

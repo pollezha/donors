@@ -14,7 +14,7 @@
     "tags": "แท็ก", "price": "ราคา", "reset": "รีเซ็ต", "search": "ค้นหา"
   },
   "modal": {
-    "edit": "แก้ไข", "save": "บันทึก", "cancel": "ยกเลิก",
+    "edit": "แก้ไข", "save": "บันทึก", "cancel": "ยกเลิก", "newDonor": "ผู้บริจาคใหม่",
     "section": { "internal": "ภายใน", "physical": "ร่างกาย", "medical": "การแพทย์",
                  "tags": "แท็ก", "moreInfo": "ข้อมูลเพิ่มเติม", "video": "วิดีโอ",
                  "gallery": "แกลเลอรี", "childhood": "วัยเด็ก / ครอบครัว" }

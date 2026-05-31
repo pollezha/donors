@@ -14,7 +14,7 @@
     "tags": "Tags", "price": "Price", "reset": "Reset all", "search": "Search"
   },
   "modal": {
-    "edit": "Edit", "save": "Save", "cancel": "Cancel",
+    "edit": "Edit", "save": "Save", "cancel": "Cancel", "newDonor": "New donor",
     "section": { "internal": "Internal", "physical": "Physical", "medical": "Medical",
                  "tags": "Tags", "moreInfo": "More information", "video": "Video",
                  "gallery": "Gallery", "childhood": "Childhood / Family" }
