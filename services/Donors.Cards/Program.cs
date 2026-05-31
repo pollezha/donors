@@ -11,7 +11,7 @@ builder.Services.AddControllers().AddJsonOptions(o =>
 builder.Services.AddSharedJwtBearer(builder.Configuration);
 builder.Services.AddDevCors(builder.Configuration);
 
-var storageProvider = builder.Configuration["Storage:Provider"] ?? "Airtable";
+var storageProvider = builder.Configuration["Storage:Provider"] ?? "Postgres";
 var usePostgres = string.Equals(storageProvider, "Postgres", StringComparison.OrdinalIgnoreCase);
 if (usePostgres)
     builder.Services.AddPostgresDonorStorage(builder.Configuration);

@@ -15,8 +15,13 @@ public sealed class CardsTestFixture : WebApplicationFactory<Program>
 
     protected override IHost CreateHost(IHostBuilder builder)
     {
+        builder.ConfigureHostConfiguration(cfg => cfg.AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["Storage:Provider"] = "Airtable",
+        }));
         builder.ConfigureAppConfiguration((_, cfg) => cfg.AddInMemoryCollection(new Dictionary<string, string?>
         {
+            ["Storage:Provider"] = "Airtable",
             ["Jwt:SigningKey"] = "test-signing-key-at-least-32-bytes-long!!",
             ["Jwt:Issuer"] = "donors-auth",
             ["Jwt:Audience"] = "donors",

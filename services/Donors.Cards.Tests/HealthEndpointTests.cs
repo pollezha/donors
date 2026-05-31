@@ -1,18 +1,17 @@
 using FluentAssertions;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Xunit;
 
 namespace Donors.Cards.Tests;
 
-public class HealthEndpointTests : IClassFixture<WebApplicationFactory<Program>>
+public class HealthEndpointTests : IClassFixture<CardsTestFixture>
 {
-    private readonly HttpClient _client;
-    public HealthEndpointTests(WebApplicationFactory<Program> f) => _client = f.CreateClient();
+    private readonly CardsTestFixture _fx;
+    public HealthEndpointTests(CardsTestFixture fx) => _fx = fx;
 
     [Fact]
     public async Task GET_health_ok()
     {
-        var resp = await _client.GetAsync("/health");
+        var resp = await _fx.CreateClient().GetAsync("/health");
         resp.IsSuccessStatusCode.Should().BeTrue();
     }
 }
