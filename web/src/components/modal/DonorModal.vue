@@ -33,7 +33,7 @@ import { computed, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useDonorsStore } from "@/stores/donors";
 import { updateCard, createCard } from "@/api/cards";
-import { listPhotos } from "@/api/photos";
+import { listPhotos, deletePhoto } from "@/api/photos";
 import type { CardDto, PhotoDto } from "@/api/types";
 import ModalLeftColumn from "./ModalLeftColumn.vue";
 import ModalRightColumn from "./ModalRightColumn.vue";
@@ -84,10 +84,19 @@ function cancel() {
 async function save() {
   saving.value = true;
   try {
+    const previousMainId = donor.value?.photoIds.find((id) => {
+      const ph = photos.value.find(p => p.id === id);
+      return ph?.category === "Main" && !draft.value.photoIds.includes(id);
+    }) ?? null;
+
     const c = props.id === "new"
       ? await createCard({ ...draft.value })
       : await updateCard(props.id, { ...draft.value });
     if (c) {
+      if (previousMainId) {
+        await deletePhoto(previousMainId);
+        photos.value = photos.value.filter(p => p.id !== previousMainId);
+      }
       editing.value = false;
       donors.current = c;
       draft.value = { ...c };
@@ -98,6 +107,13 @@ async function save() {
 }
 
 function onPhotoUploaded(p: PhotoDto) {
+  if (p.category === "Main") {
+    // Remove old Main photo ids from draft so save() can detect the replacement
+    const oldMainIds = photos.value
+      .filter(ph => ph.category === "Main")
+      .map(ph => ph.id);
+    draft.value.photoIds = draft.value.photoIds.filter(id => !oldMainIds.includes(id));
+  }
   photos.value.push(p);
   draft.value.photoIds = [...draft.value.photoIds, p.id];
 }
