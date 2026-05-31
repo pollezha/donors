@@ -8,7 +8,12 @@
       @update:model-value="donor.gender = $event as any" />
     <EditField :label="t('card.age')" :model-value="donor.age" :editing="editing" kind="number"
       @update:model-value="donor.age = $event as any" />
-    <!-- Type follows gender (Male = Sperm, Female = Egg) -->
+    <EditField :label="t('card.extId')" :model-value="donor.externalId" :editing="editing" kind="number"
+      @update:model-value="donor.externalId = $event as any" />
+    <EditField :label="t('card.price')" :model-value="donor.price" :editing="editing" kind="text"
+      @update:model-value="donor.price = $event as any" />
+
+    <!-- Computed fields (read-only): Type from gender, groups from age/height -->
     <div class="grid grid-cols-[120px_1fr] items-start gap-3 py-2">
       <div class="text-xs uppercase tracking-wide text-neutral-500 pt-2">{{ t('card.type') }}</div>
       <div class="pt-2 text-sm text-neutral-700">
@@ -16,7 +21,6 @@
         <span class="ml-1 text-xs text-neutral-400">({{ t('common.auto') }})</span>
       </div>
     </div>
-    <!-- Age group / Height group are derived from Age / Height (computed on save) -->
     <div class="grid grid-cols-[120px_1fr] items-start gap-3 py-2">
       <div class="text-xs uppercase tracking-wide text-neutral-500 pt-2">{{ t('card.ageGroup') }}</div>
       <div class="pt-2 text-sm text-neutral-700">
@@ -31,10 +35,6 @@
         <span class="ml-1 text-xs text-neutral-400">({{ t('common.auto') }})</span>
       </div>
     </div>
-    <EditField :label="t('card.extId')" :model-value="donor.externalId" :editing="editing" kind="number"
-      @update:model-value="donor.externalId = $event as any" />
-    <EditField :label="t('card.price')" :model-value="donor.price" :editing="editing" kind="text"
-      @update:model-value="donor.price = $event as any" />
   </section>
 </template>
 
