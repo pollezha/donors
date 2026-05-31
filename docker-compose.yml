@@ -1,4 +1,17 @@
 services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: donors-postgres
+    environment:
+      POSTGRES_USER: donors
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: donors
+    ports:
+      - "5432:5432"
+    volumes:
+      - donors-pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
   auth:
     build:
       context: .
@@ -32,15 +45,15 @@ services:
       Jwt__Issuer: donors-auth
       Jwt__Audience: donors
       Jwt__LifetimeDays: "7"
-      Airtable__DonorsTable: Donors
-      Airtable__PhotosTable: Photos
-      Airtable__DataBaseUrl: https://api.airtable.com/v0
-      Airtable__ContentBaseUrl: https://content.airtable.com/v0
+      Storage__Provider: Postgres
+      ConnectionStrings__Donors: "Host=postgres;Port=5432;Database=donors;Username=donors;Password=${POSTGRES_PASSWORD}"
       Cors__Origins__0: http://localhost:5173
     env_file:
       - path: .env.local
         required: true
         format: raw
+    depends_on:
+      - postgres
     restart: unless-stopped
 
   photos:
@@ -56,13 +69,21 @@ services:
       Jwt__Issuer: donors-auth
       Jwt__Audience: donors
       Jwt__LifetimeDays: "7"
-      Airtable__DonorsTable: Donors
-      Airtable__PhotosTable: Photos
-      Airtable__DataBaseUrl: https://api.airtable.com/v0
-      Airtable__ContentBaseUrl: https://content.airtable.com/v0
+      Storage__Provider: Postgres
+      ConnectionStrings__Donors: "Host=postgres;Port=5432;Database=donors;Username=donors;Password=${POSTGRES_PASSWORD}"
+      Storage__Blob__Provider: Local
+      Storage__Blob__LocalPath: /data/photos
       Cors__Origins__0: http://localhost:5173
     env_file:
       - path: .env.local
         required: true
         format: raw
+    volumes:
+      - donors-photos:/data/photos
+    depends_on:
+      - postgres
     restart: unless-stopped
+
+volumes:
+  donors-pgdata:
+  donors-photos:

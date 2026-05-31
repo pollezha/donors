@@ -1,35 +1,22 @@
 # Copy to docker-compose.override.yml for local development.
 # Compose v2 auto-merges override.yml on top of docker-compose.yml.
-# This dev setup runs a Postgres container and points `cards` at it (no Airtable
-# requests for donor CRUD). `photos` still uses Airtable.
+# By default the base file runs Postgres + local blob storage.
 services:
-  postgres:
-    image: postgres:16-alpine
-    container_name: donors-postgres
-    environment:
-      POSTGRES_USER: donors
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: donors
-    ports:
-      - "5432:5432"
-    volumes:
-      - donors-pgdata:/var/lib/postgresql/data
-
   auth:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
-
   cards:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
-      Storage__Provider: Postgres
-      ConnectionStrings__Donors: "Host=postgres;Port=5432;Database=donors;Username=donors;Password=${POSTGRES_PASSWORD}"
-    depends_on:
-      - postgres
-
   photos:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
 
-volumes:
-  donors-pgdata:
+# --- To use Airtable instead of Postgres, uncomment per service and put the
+#     Airtable creds in .env.local (Airtable__ApiKey / Airtable__BaseId / Airtable__PhotoFieldId):
+#  cards:
+#    environment:
+#      Storage__Provider: Airtable
+#  photos:
+#    environment:
+#      Storage__Provider: Airtable
