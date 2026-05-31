@@ -49,6 +49,18 @@ public static class PostgresRegistrationExtensions
         return services;
     }
 
+    /// <summary>Registers the Postgres-backed IDictionaryRepository. Connection string from
+    /// ConnectionStrings:Donors. Call MigrateDonorsDb(app.Services) on startup to create/upgrade schema.</summary>
+    public static IServiceCollection AddPostgresDictionaryStorage(
+        this IServiceCollection services, IConfiguration cfg)
+    {
+        var conn = cfg.GetConnectionString("Donors")
+            ?? throw new InvalidOperationException("ConnectionStrings:Donors is required for Postgres storage.");
+        services.AddDbContext<DonorsDbContext>(o => o.UseNpgsql(conn));
+        services.AddScoped<IDictionaryRepository, PostgresDictionaryRepository>();
+        return services;
+    }
+
     /// <summary>Applies EF migrations (creates/upgrades the donors and photos tables on first run).
     /// Called by both Cards and Photos on startup.</summary>
     public static void MigrateDonorsDb(this IServiceProvider services)
