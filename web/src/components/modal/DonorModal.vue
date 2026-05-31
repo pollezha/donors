@@ -7,6 +7,9 @@
           <header class="flex items-center justify-between p-4 border-b">
             <h2 class="text-lg font-semibold">{{ draft.name || t("modal.newDonor") }}</h2>
             <div class="flex items-center gap-2">
+              <button v-if="!editing && props.id !== 'new'"
+                class="rounded-lg border border-red-300 px-3 py-1 text-sm text-red-600 hover:bg-red-50"
+                @click="deleteDonor">{{ t("modal.delete") }}</button>
               <button v-if="!editing"
                 class="rounded-lg border px-3 py-1 text-sm hover:bg-neutral-50"
                 @click="editing = true">{{ t("modal.edit") }}</button>
@@ -19,8 +22,20 @@
           </header>
 
           <div class="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-0">
-            <ModalLeftColumn :donor="draft" :editing="editing" :photos="photos" @photo-uploaded="onPhotoUploaded" />
-            <ModalRightColumn :donor="draft" :editing="editing" :photos="photos" @photo-uploaded="onPhotoUploaded" />
+            <ModalLeftColumn
+              :donor="draft"
+              :editing="editing"
+              :main-item="mainItem"
+              @add-photo="({ category, file }) => addPhoto(category, file)"
+            />
+            <ModalRightColumn
+              :donor="draft"
+              :editing="editing"
+              :gallery-items="galleryItems"
+              :childhood-items="childhoodItems"
+              @add-photo="({ category, file }) => addPhoto(category, file)"
+              @remove-photo="removePhoto"
+            />
           </div>
         </template>
       </div>
@@ -29,15 +44,28 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useDonorsStore } from "@/stores/donors";
 import { useFiltersStore } from "@/stores/filters";
-import { updateCard, createCard } from "@/api/cards";
-import { listPhotos, deletePhoto } from "@/api/photos";
-import type { CardDto, PhotoDto } from "@/api/types";
+import { updateCard, createCard, deleteCard } from "@/api/cards";
+import { listPhotos, uploadPhoto, deletePhoto } from "@/api/photos";
+import type { CardDto, PhotoCategory, PhotoDto } from "@/api/types";
 import ModalLeftColumn from "./ModalLeftColumn.vue";
 import ModalRightColumn from "./ModalRightColumn.vue";
+
+export interface NormalizedItem {
+  key: string;
+  photoId?: string;
+  localUrl?: string;
+}
+
+export interface PendingPhoto {
+  tempId: string;
+  category: PhotoCategory;
+  file: File;
+  url: string;
+}
 
 const props = defineProps<{ id: string }>();
 const emit = defineEmits<{ close: []; saved: [c: CardDto] }>();
@@ -50,6 +78,14 @@ const draft = ref<CardDto>(emptyCard());
 const editing = ref(false);
 const saving = ref(false);
 const photos = ref<PhotoDto[]>([]);
+const pending = ref<PendingPhoto[]>([]);
+
+// Incrementing counter for stable tempIds (no Math.random / Date)
+let _tempCounter = 0;
+function nextTempId(): string {
+  _tempCounter += 1;
+  return `pending-${_tempCounter}`;
+}
 
 function emptyCard(): CardDto {
   return {
@@ -77,12 +113,107 @@ onMounted(async () => {
   }
 });
 
+onBeforeUnmount(() => {
+  // Revoke any remaining pending object URLs
+  for (const p of pending.value) {
+    URL.revokeObjectURL(p.url);
+  }
+  pending.value = [];
+});
+
 watch(donor, (d) => { if (d) draft.value = { ...d }; });
 
 function cancel() {
   editing.value = false;
   if (props.id !== "new" && donor.value) draft.value = { ...donor.value };
 }
+
+function orderIndexForCategory(category: PhotoCategory): number {
+  const persistedCount = photos.value.filter(p => p.category === category).length;
+  const pendingCount = pending.value.filter(p => p.category === category).length;
+  return persistedCount + pendingCount;
+}
+
+async function addPhoto(category: PhotoCategory, file: File): Promise<void> {
+  const tempId = nextTempId();
+  const url = URL.createObjectURL(file);
+  const entry: PendingPhoto = { tempId, category, file, url };
+  pending.value.push(entry);
+
+  // For existing donors: upload immediately
+  if (props.id !== "new" && draft.value.id) {
+    const idx = orderIndexForCategory(category) - 1; // we already pushed, subtract 1 for current
+    try {
+      const p = await uploadPhoto(draft.value.id, file, category, idx);
+      photos.value.push(p);
+      draft.value.photoIds = [...draft.value.photoIds, p.id];
+      // Remove pending entry and revoke its url
+      const i = pending.value.findIndex(x => x.tempId === tempId);
+      if (i !== -1) {
+        URL.revokeObjectURL(pending.value[i].url);
+        pending.value.splice(i, 1);
+      }
+    } catch {
+      // Upload failed: remove pending entry
+      const i = pending.value.findIndex(x => x.tempId === tempId);
+      if (i !== -1) {
+        URL.revokeObjectURL(pending.value[i].url);
+        pending.value.splice(i, 1);
+      }
+    }
+  }
+  // For new donors: leave in pending (deferred upload on save)
+}
+
+async function removePhoto(arg: string): Promise<void> {
+  // Check if it's a pending entry (tempId)
+  const pendingIdx = pending.value.findIndex(p => p.tempId === arg);
+  if (pendingIdx !== -1) {
+    URL.revokeObjectURL(pending.value[pendingIdx].url);
+    pending.value.splice(pendingIdx, 1);
+    return;
+  }
+  // Otherwise treat as persisted photoId
+  await deletePhoto(arg);
+  photos.value = photos.value.filter(p => p.id !== arg);
+  draft.value.photoIds = draft.value.photoIds.filter(id => id !== arg);
+}
+
+// Derived normalized item lists
+const mainItem = computed((): NormalizedItem | null => {
+  // Last pending Main if any
+  const pendingMains = pending.value.filter(p => p.category === "Main");
+  if (pendingMains.length > 0) {
+    const last = pendingMains[pendingMains.length - 1];
+    return { key: last.tempId, localUrl: last.url };
+  }
+  // First persisted Main
+  const persistedMain = photos.value.find(p => p.category === "Main");
+  if (persistedMain) {
+    return { key: persistedMain.id, photoId: persistedMain.id };
+  }
+  return null;
+});
+
+const galleryItems = computed((): NormalizedItem[] => {
+  const persisted = photos.value
+    .filter(p => p.category === "Gallery")
+    .map(p => ({ key: p.id, photoId: p.id } as NormalizedItem));
+  const pend = pending.value
+    .filter(p => p.category === "Gallery")
+    .map(p => ({ key: p.tempId, localUrl: p.url } as NormalizedItem));
+  return [...persisted, ...pend];
+});
+
+const childhoodItems = computed((): NormalizedItem[] => {
+  const persisted = photos.value
+    .filter(p => p.category === "Childhood")
+    .map(p => ({ key: p.id, photoId: p.id } as NormalizedItem));
+  const pend = pending.value
+    .filter(p => p.category === "Childhood")
+    .map(p => ({ key: p.tempId, localUrl: p.url } as NormalizedItem));
+  return [...persisted, ...pend];
+});
 
 async function save() {
   saving.value = true;
@@ -92,32 +223,60 @@ async function save() {
       return ph?.category === "Main" && !draft.value.photoIds.includes(id);
     }) ?? null;
 
-    const c = props.id === "new"
-      ? await createCard({ ...draft.value })
-      : await updateCard(props.id, { ...draft.value });
-    if (c) {
-      if (previousMainId) {
-        await deletePhoto(previousMainId);
-        photos.value = photos.value.filter(p => p.id !== previousMainId);
+    if (props.id === "new") {
+      // Create the card first
+      const c = await createCard({ ...draft.value });
+      if (c) {
+        // Upload deferred pending photos
+        const newIds: string[] = [];
+        for (let i = 0; i < pending.value.length; i++) {
+          const entry = pending.value[i];
+          try {
+            const p = await uploadPhoto(c.id, entry.file, entry.category, i);
+            newIds.push(p.id);
+          } catch {
+            // skip failed uploads
+          }
+        }
+        // If any photos were uploaded, update the card with the new photoIds
+        let finalCard = c;
+        if (newIds.length > 0) {
+          const updated = await updateCard(c.id, { ...c, photoIds: [...c.photoIds, ...newIds] });
+          if (updated) finalCard = updated;
+        }
+        // Revoke and clear all pending urls
+        for (const entry of pending.value) {
+          URL.revokeObjectURL(entry.url);
+        }
+        pending.value = [];
+        editing.value = false;
+        donors.current = finalCard;
+        draft.value = { ...finalCard };
+        emit("saved", finalCard);
+        donors.fetchList({ ...filters.$state });
       }
-      editing.value = false;
-      donors.current = c;
-      draft.value = { ...c };
-      emit("saved", c);
-      donors.fetchList({ ...filters.$state });
+    } else {
+      const c = await updateCard(props.id, { ...draft.value });
+      if (c) {
+        if (previousMainId) {
+          await deletePhoto(previousMainId);
+          photos.value = photos.value.filter(p => p.id !== previousMainId);
+        }
+        editing.value = false;
+        donors.current = c;
+        draft.value = { ...c };
+        emit("saved", c);
+        donors.fetchList({ ...filters.$state });
+      }
     }
   } finally { saving.value = false; }
 }
 
-function onPhotoUploaded(p: PhotoDto) {
-  if (p.category === "Main") {
-    // Remove old Main photo ids from draft so save() can detect the replacement
-    const oldMainIds = photos.value
-      .filter(ph => ph.category === "Main")
-      .map(ph => ph.id);
-    draft.value.photoIds = draft.value.photoIds.filter(id => !oldMainIds.includes(id));
-  }
-  photos.value.push(p);
-  draft.value.photoIds = [...draft.value.photoIds, p.id];
+async function deleteDonor() {
+  if (!window.confirm(t("modal.confirmDelete"))) return;
+  await deleteCard(props.id);
+  donors.fetchList({ ...filters.$state });
+  emit("close");
 }
+
 </script>
