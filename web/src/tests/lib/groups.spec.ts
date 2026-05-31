@@ -1,5 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { computeAgeGroup, computeHeightGroup } from "@/lib/groups";
+import { computeAgeGroup, computeHeightGroup, computeDonorType } from "@/lib/groups";
+
+describe("computeDonorType", () => {
+  it("Male -> Sperm, Female -> Egg", () => {
+    expect(computeDonorType("Male")).toBe("Sperm");
+    expect(computeDonorType("Female")).toBe("Egg");
+  });
+  it("returns null when gender is unset/unknown", () => {
+    expect(computeDonorType(null)).toBeNull();
+    expect(computeDonorType(undefined)).toBeNull();
+    expect(computeDonorType("Other")).toBeNull();
+  });
+});
 
 describe("computeAgeGroup", () => {
   it("returns null for null/undefined", () => {

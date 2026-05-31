@@ -8,9 +8,14 @@
       @update:model-value="donor.gender = $event as any" />
     <EditField :label="t('card.age')" :model-value="donor.age" :editing="editing" kind="number"
       @update:model-value="donor.age = $event as any" />
-    <EditField :label="t('card.type')" :model-value="donor.donorType" :editing="editing" kind="select"
-      :options="DONOR_TYPES" :label-fn="(k) => t(`donorType.${k}`)"
-      @update:model-value="donor.donorType = ($event || donor.donorType) as any" />
+    <!-- Type follows gender (Male = Sperm, Female = Egg) -->
+    <div class="grid grid-cols-[120px_1fr] items-start gap-3 py-2">
+      <div class="text-xs uppercase tracking-wide text-neutral-500 pt-2">{{ t('card.type') }}</div>
+      <div class="pt-2 text-sm text-neutral-700">
+        {{ t(`donorType.${computeDonorType(donor.gender) ?? donor.donorType}`) }}
+        <span class="ml-1 text-xs text-neutral-400">({{ t('common.auto') }})</span>
+      </div>
+    </div>
     <!-- Age group / Height group are derived from Age / Height (computed on save) -->
     <div class="grid grid-cols-[120px_1fr] items-start gap-3 py-2">
       <div class="text-xs uppercase tracking-wide text-neutral-500 pt-2">{{ t('card.ageGroup') }}</div>
@@ -37,11 +42,10 @@
 import { useI18n } from "vue-i18n";
 import type { CardDto } from "@/api/types";
 import EditField from "../EditField.vue";
-import { computeAgeGroup, computeHeightGroup } from "@/lib/groups";
+import { computeAgeGroup, computeHeightGroup, computeDonorType } from "@/lib/groups";
 
 defineProps<{ donor: CardDto; editing: boolean }>();
 const { t } = useI18n();
 
 const GENDERS = ["Male", "Female"];
-const DONOR_TYPES = ["Sperm", "Egg"];
 </script>

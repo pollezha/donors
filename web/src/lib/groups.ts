@@ -21,3 +21,11 @@ export function computeHeightGroup(height: number | null | undefined): string | 
   if (height <= 179) return "170-179";
   return "180+";
 }
+
+// Donor type follows gender: Male donates sperm, Female donates eggs.
+// Returns null when gender is unset, so callers can keep the existing type.
+export function computeDonorType(gender: string | null | undefined): "Sperm" | "Egg" | null {
+  if (gender === "Male") return "Sperm";
+  if (gender === "Female") return "Egg";
+  return null;
+}
