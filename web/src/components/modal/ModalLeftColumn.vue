@@ -2,7 +2,7 @@
   <aside class="bg-neutral-50 p-5 lg:sticky lg:top-0 lg:self-start">
     <!-- Main photo box: click-to-upload when editing -->
     <label
-      class="relative block aspect-[3/4] rounded-xl overflow-hidden bg-neutral-200"
+      class="relative block w-full max-w-[240px] mx-auto aspect-[3/4] max-h-[40vh] rounded-xl overflow-hidden bg-neutral-200"
       :class="editing ? 'cursor-pointer' : ''"
     >
       <!-- Hidden file input -->

@@ -1,5 +1,5 @@
 <template>
-  <div class="p-5 overflow-y-auto lg:max-h-[80vh]">
+  <div class="p-5">
     <MainInfoSection :donor="donor" :editing="editing" />
     <InternalSection :donor="donor" :editing="editing" />
     <PhysicalSection :donor="donor" :editing="editing" />
