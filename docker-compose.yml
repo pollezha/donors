@@ -84,6 +84,30 @@ services:
       - postgres
     restart: unless-stopped
 
+  dictionaries:
+    build:
+      context: .
+      dockerfile: services/Donors.Dictionaries/Dockerfile
+    image: donors-dictionaries:dev
+    container_name: donors-dictionaries
+    ports:
+      - "8084:8084"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Jwt__Issuer: donors-auth
+      Jwt__Audience: donors
+      Jwt__LifetimeDays: "7"
+      Storage__Provider: Postgres
+      ConnectionStrings__Donors: "Host=postgres;Port=5432;Database=donors;Username=donors;Password=${POSTGRES_PASSWORD}"
+      Cors__Origins__0: http://localhost:5173
+    env_file:
+      - path: .env.local
+        required: true
+        format: raw
+    depends_on:
+      - postgres
+    restart: unless-stopped
+
   web:
     build:
       context: .
@@ -98,10 +122,12 @@ services:
       - VITE_AUTH_TARGET=http://auth:8081
       - VITE_CARDS_TARGET=http://cards:8082
       - VITE_PHOTOS_TARGET=http://photos:8083
+      - VITE_DICT_TARGET=http://dictionaries:8084
     depends_on:
       - auth
       - cards
       - photos
+      - dictionaries
     restart: unless-stopped
 
 volumes:
