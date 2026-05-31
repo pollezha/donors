@@ -13,7 +13,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Donors.Storage.Postgres.Migrations
 {
     [DbContext(typeof(DonorsDbContext))]
-    [Migration("20260531141623_AddPhotos")]
+    [Migration("20260531142022_AddPhotos")]
     partial class AddPhotos
     {
         /// <inheritdoc />
@@ -146,7 +146,8 @@ namespace Donors.Storage.Postgres.Migrations
 
                     b.Property<string>("DonorId")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
 
                     b.Property<string>("FileName")
                         .IsRequired()

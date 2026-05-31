@@ -25,7 +25,7 @@ public sealed class DonorsDbContext : DbContext
         photo.ToTable("photos");
         photo.HasKey(p => p.Id);
         photo.Property(p => p.Id).HasMaxLength(64);
-        photo.Property(p => p.DonorId).IsRequired();
+        photo.Property(p => p.DonorId).IsRequired().HasMaxLength(64);
         photo.Property(p => p.Category).HasConversion<int>();
         photo.HasIndex(p => p.DonorId);
     }

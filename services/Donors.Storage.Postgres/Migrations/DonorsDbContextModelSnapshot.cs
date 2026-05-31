@@ -143,7 +143,8 @@ namespace Donors.Storage.Postgres.Migrations
 
                     b.Property<string>("DonorId")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
 
                     b.Property<string>("FileName")
                         .IsRequired()

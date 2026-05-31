@@ -16,7 +16,7 @@ namespace Donors.Storage.Postgres.Migrations
                 columns: table => new
                 {
                     Id = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: false),
-                    DonorId = table.Column<string>(type: "text", nullable: false),
+                    DonorId = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: false),
                     Category = table.Column<int>(type: "integer", nullable: false),
                     OrderIndex = table.Column<int>(type: "integer", nullable: false),
                     ContentType = table.Column<string>(type: "text", nullable: true),
