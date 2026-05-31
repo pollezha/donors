@@ -1,7 +1,7 @@
 <template>
   <div class="min-h-screen flex flex-col">
     <header class="sticky top-0 z-30 bg-white/80 backdrop-blur supports-[backdrop-filter]:bg-white/60 border-b border-neutral-200">
-      <div class="max-w-6xl mx-auto px-4 py-3 flex items-center gap-3">
+      <div class="max-w-6xl mx-auto px-4 h-16 flex items-center gap-3">
         <h1 class="text-xl font-semibold tracking-tight">{{ t("app.title") }}</h1>
         <div class="ml-auto flex items-center gap-2">
           <LocaleSwitcher />

@@ -3,6 +3,10 @@
 @tailwind utilities;
 
 html, body, #app { height: 100%; }
+/* Tablet-first scale: bump the rem base so text AND spacing grow proportionally.
+   Phones stay at the default; iPad/desktop read comfortably larger. */
+html { font-size: 16px; }
+@media (min-width: 768px) { html { font-size: 18px; } }
 body { @apply bg-neutral-50 text-neutral-900 antialiased font-sans; font-feature-settings: "cv02", "cv03", "cv04", "cv11"; }
 
 @layer utilities {

@@ -1,7 +1,7 @@
 <template>
   <AppShell>
     <!-- Sticky sub-bar: search + filter row -->
-    <div class="sticky top-[57px] z-20 bg-neutral-50/80 backdrop-blur supports-[backdrop-filter]:bg-neutral-50/70 border-b border-neutral-100">
+    <div class="sticky top-16 z-20 bg-neutral-50/80 backdrop-blur supports-[backdrop-filter]:bg-neutral-50/70 border-b border-neutral-100">
       <div class="max-w-6xl mx-auto px-4">
         <div class="py-3">
           <SearchInput v-model="search" />
