@@ -54,4 +54,23 @@ public class LocalFilePhotoBlobStoreTests : IDisposable
         var act = async () => await store.SaveAsync("../escape.jpg", input);
         await act.Should().ThrowAsync<ArgumentException>();
     }
+
+    [Theory]
+    [InlineData("..")]
+    [InlineData(".")]
+    public async Task Rejects_dot_keys(string key)
+    {
+        var store = new LocalFilePhotoBlobStore(_root);
+        using var input = new MemoryStream(new byte[] { 1 });
+        var act = async () => await store.SaveAsync(key, input);
+        await act.Should().ThrowAsync<ArgumentException>();
+    }
+
+    [Fact]
+    public async Task DeleteAsync_is_noop_when_missing()
+    {
+        var store = new LocalFilePhotoBlobStore(_root);
+        var act = async () => await store.DeleteAsync("ghost.jpg");
+        await act.Should().NotThrowAsync();
+    }
 }

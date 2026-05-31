@@ -17,7 +17,7 @@ public sealed class LocalFilePhotoBlobStore : IPhotoBlobStore
 
     private string PathFor(string key)
     {
-        if (string.IsNullOrWhiteSpace(key) || key != Path.GetFileName(key))
+        if (string.IsNullOrWhiteSpace(key) || key == "." || key == ".." || key != Path.GetFileName(key))
             throw new ArgumentException($"Invalid blob key: '{key}'", nameof(key));
         return Path.Combine(_root, key);
     }
@@ -30,6 +30,7 @@ public sealed class LocalFilePhotoBlobStore : IPhotoBlobStore
 
     public Task<Stream?> OpenAsync(string key, CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
         var path = PathFor(key);
         Stream? s = File.Exists(path) ? File.OpenRead(path) : null;
         return Task.FromResult(s);
@@ -37,6 +38,7 @@ public sealed class LocalFilePhotoBlobStore : IPhotoBlobStore
 
     public Task DeleteAsync(string key, CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
         var path = PathFor(key);
         if (File.Exists(path)) File.Delete(path);
         return Task.CompletedTask;
