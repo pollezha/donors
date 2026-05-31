@@ -1,4 +1,5 @@
 using Donors.Shared.Storage.Abstractions;
+using Donors.Storage.Postgres.Blob;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -16,6 +17,32 @@ public static class PostgresRegistrationExtensions
             ?? throw new InvalidOperationException("ConnectionStrings:Donors is required for Postgres storage.");
         services.AddDbContext<DonorsDbContext>(o => o.UseNpgsql(conn));
         services.AddScoped<IDonorRepository, PostgresDonorRepository>();
+        return services;
+    }
+
+    /// <summary>Registers the Postgres-backed IPhotoRepository: metadata in Postgres,
+    /// bytes via IPhotoBlobStore (Local now; S3 is a future seam selected by Storage:Blob:Provider).</summary>
+    public static IServiceCollection AddPostgresPhotoStorage(
+        this IServiceCollection services, IConfiguration cfg)
+    {
+        var conn = cfg.GetConnectionString("Donors")
+            ?? throw new InvalidOperationException("ConnectionStrings:Donors is required for Postgres storage.");
+        services.AddDbContext<DonorsDbContext>(o => o.UseNpgsql(conn));
+
+        var blobProvider = cfg["Storage:Blob:Provider"] ?? "Local";
+        if (string.Equals(blobProvider, "Local", StringComparison.OrdinalIgnoreCase))
+        {
+            var root = cfg["Storage:Blob:LocalPath"]
+                ?? throw new InvalidOperationException("Storage:Blob:LocalPath is required for the Local blob store.");
+            services.AddSingleton<IPhotoBlobStore>(new LocalFilePhotoBlobStore(root));
+        }
+        else
+        {
+            throw new NotSupportedException(
+                $"Blob provider '{blobProvider}' is not implemented yet (only 'Local').");
+        }
+
+        services.AddScoped<IPhotoRepository, PostgresPhotoRepository>();
         return services;
     }
 
