@@ -17,27 +17,27 @@
       @update:values="(v) => (store.heightGroups = v)"
     />
     <FilterPill
-      :label="t('filter.blood')" :values="store.blood ?? []" :options="BLOOD_GROUPS"
+      :label="t('filter.blood')" :values="store.blood ?? []" :options="dict.bloodGroups"
       :label-fn="(k) => t(`blood.${k}`)"
       @update:values="(v) => (store.blood = v)"
     />
     <FilterPill
-      :label="t('filter.eyes')" :values="store.eyes ?? []" :options="EYE_COLORS" searchable
+      :label="t('filter.eyes')" :values="store.eyes ?? []" :options="dict.eyeColors" searchable
       :label-fn="(k) => enumLabel('eyes', k)"
       @update:values="(v) => (store.eyes = v)"
     />
     <FilterPill
-      :label="t('filter.hair')" :values="store.hair ?? []" :options="HAIR_COLORS" searchable
+      :label="t('filter.hair')" :values="store.hair ?? []" :options="dict.hairColors" searchable
       :label-fn="(k) => enumLabel('hair', k)"
       @update:values="(v) => (store.hair = v)"
     />
     <FilterPill
-      :label="t('filter.passport')" :values="store.passport ?? []" :options="PASSPORTS" searchable
+      :label="t('filter.passport')" :values="store.passport ?? []" :options="dict.passports" searchable
       :label-fn="(k) => enumLabel('passport', k)"
       @update:values="(v) => (store.passport = v)"
     />
     <FilterPill
-      :label="t('filter.location')" :values="store.location ?? []" :options="LOCATIONS" searchable
+      :label="t('filter.location')" :values="store.location ?? []" :options="dict.locations" searchable
       @update:values="(v) => (store.location = v)"
     />
     <FilterPill
@@ -59,13 +59,12 @@
 import { useI18n } from "vue-i18n";
 import FilterPill from "./FilterPill.vue";
 import { useFiltersStore } from "@/stores/filters";
+import { useDictionariesStore } from "@/stores/dictionaries";
 import { AGE_GROUPS, HEIGHT_GROUPS } from "@/lib/groups";
-import { EYE_COLORS, HAIR_COLORS, PASSPORTS, LOCATIONS } from "@/lib/dictionaries";
 import { enumLabel } from "@/lib/enum-labels";
 
 defineProps<{ tagOptions: string[] }>();
 const { t } = useI18n();
 const store = useFiltersStore();
-
-const BLOOD_GROUPS  = ["A(1)+", "A(2)+", "B(3)+", "AB(4)+", "A(1)-", "A(2)-", "B(3)-", "AB(4)-"];
+const dict = useDictionariesStore();
 </script>

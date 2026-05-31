@@ -78,7 +78,7 @@ import type { CardDto } from "@/api/types";
 import type { PhotoCategory } from "@/api/types";
 import type { NormalizedItem } from "./DonorModal.vue";
 import { photoContentUrl } from "@/api/photos";
-import { passportToFlag } from "@/lib/flag-emoji";
+import { useDictionariesStore } from "@/stores/dictionaries";
 import Stat from "@/components/ui/Stat.vue";
 import AuthedImage from "@/components/ui/AuthedImage.vue";
 
@@ -89,6 +89,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ "add-photo": [{ category: PhotoCategory; file: File }] }>();
 const { t } = useI18n();
+const dict = useDictionariesStore();
 
 function onFileChange(e: Event) {
   const file = (e.target as HTMLInputElement).files?.[0];
@@ -98,7 +99,7 @@ function onFileChange(e: Event) {
   (e.target as HTMLInputElement).value = "";
 }
 
-const flag = computed(() => passportToFlag(props.donor.passport));
+const flag = computed(() => dict.flagFor(props.donor.passport));
 const ccShort = computed(() => props.donor.passport?.slice(0, 2).toUpperCase() ?? "");
 const genderGlyph = computed(() =>
   props.donor.gender === "Male" ? "♂" : props.donor.gender === "Female" ? "♀" : "?");

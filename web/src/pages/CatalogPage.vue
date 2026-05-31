@@ -45,12 +45,14 @@ import CardGrid from "@/components/catalog/CardGrid.vue";
 import DonorModal from "@/components/modal/DonorModal.vue";
 import { useFiltersStore } from "@/stores/filters";
 import { useDonorsStore } from "@/stores/donors";
+import { useDictionariesStore } from "@/stores/dictionaries";
 import { filtersToQuery, parseFiltersFromQuery } from "@/lib/url-state";
 
 const route = useRoute();
 const router = useRouter();
 const filters = useFiltersStore();
 const donors = useDonorsStore();
+const dictionaries = useDictionariesStore();
 const { t } = useI18n();
 
 const search = computed({
@@ -61,6 +63,7 @@ const search = computed({
 onMounted(() => {
   const parsed = parseFiltersFromQuery(route.query as any);
   filters.apply(parsed);
+  dictionaries.load();
 });
 
 watch(
