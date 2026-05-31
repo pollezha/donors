@@ -1,0 +1,24 @@
+{
+  "app": { "title": "ผู้บริจาค", "logout": "ออกจากระบบ" },
+  "donorType": { "Sperm": "ผู้บริจาคอสุจิ", "Egg": "ผู้บริจาคไข่" },
+  "gender": { "Male": "ชาย", "Female": "หญิง" },
+  "eyes": { "Green": "สีเขียว", "Blue": "สีน้ำเงิน", "Brown": "สีน้ำตาล", "Hazel": "สีเฮเซล", "Grey": "สีเทา" },
+  "hair": { "Blonde": "สีบลอนด์", "Brunette": "สีน้ำตาลเข้ม", "Black": "สีดำ", "Red": "สีแดง", "Brown": "สีน้ำตาล" },
+  "blood": { "A(1)+": "A+ (I)", "A(2)+": "A+ (II)", "B(3)+": "B+ (III)", "AB(4)+": "AB+ (IV)",
+             "A(1)-": "A− (I)", "A(2)-": "A− (II)", "B(3)-": "B− (III)", "AB(4)-": "AB− (IV)" },
+  "passport": { "Russia": "รัสเซีย", "Ukraine": "ยูเครน", "Thailand": "ไทย", "China": "จีน",
+                "Vietnam": "เวียดนาม", "Belarus": "เบลารุส", "Kazakhstan": "คาซัคสถาน" },
+  "filter": {
+    "donorType": "ประเภท", "age": "อายุ", "height": "ส่วนสูง", "blood": "กรุ๊ปเลือด",
+    "eyes": "ตา", "hair": "ผม", "passport": "สัญชาติ", "location": "ที่ตั้ง",
+    "tags": "แท็ก", "price": "ราคา", "reset": "รีเซ็ต", "search": "ค้นหา"
+  },
+  "modal": {
+    "edit": "แก้ไข", "save": "บันทึก", "cancel": "ยกเลิก",
+    "section": { "internal": "ภายใน", "physical": "ร่างกาย", "medical": "การแพทย์",
+                 "tags": "แท็ก", "moreInfo": "ข้อมูลเพิ่มเติม", "video": "วิดีโอ",
+                 "gallery": "แกลเลอรี", "childhood": "วัยเด็ก / ครอบครัว" }
+  },
+  "card": { "price": "ราคา", "type": "ประเภท", "ageGroup": "กลุ่มอายุ", "heightGroup": "กลุ่มส่วนสูง", "extId": "รหัสภายนอก" },
+  "common": { "loading": "กำลังโหลด...", "empty": "ยังไม่มีผู้บริจาค", "emptyFilters": "ไม่พบผล — ลองรีเซ็ตตัวกรอง" }
+}
