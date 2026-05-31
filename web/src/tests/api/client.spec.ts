@@ -1,5 +1,5 @@
 import { setActivePinia, createPinia } from "pinia";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import MockAdapter from "axios-mock-adapter";
 import { createClient } from "@/api/client";
 import { useAuthStore } from "@/stores/auth";
