@@ -19,11 +19,20 @@
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import { useAuthStore } from "@/stores/auth";
+import { useConfirmStore } from "@/stores/confirm";
 import LocaleSwitcher from "./LocaleSwitcher.vue";
 const { t } = useI18n();
 const router = useRouter();
 const auth = useAuthStore();
-function logout() {
+const confirm = useConfirmStore();
+async function logout() {
+  const ok = await confirm.ask({
+    title: t("confirm.logoutTitle"),
+    message: t("confirm.logoutMessage"),
+    confirmText: t("confirm.logoutConfirm"),
+    cancelText: t("confirm.cancel"),
+  });
+  if (!ok) return;
   auth.logout();
   router.push("/login");
 }

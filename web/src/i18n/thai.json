@@ -1,5 +1,10 @@
 {
   "app": { "title": "ผู้บริจาค", "logout": "ออกจากระบบ" },
+  "confirm": {
+    "cancel": "ยกเลิก",
+    "logoutTitle": "ออกจากระบบ?", "logoutMessage": "คุณจะต้องเข้าสู่ระบบอีกครั้ง", "logoutConfirm": "ออกจากระบบ",
+    "deleteTitle": "ลบผู้บริจาค?", "deleteMessage": "การกระทำนี้ไม่สามารถย้อนกลับได้", "deleteConfirm": "ลบ"
+  },
   "donorType": { "Sperm": "ผู้บริจาคอสุจิ", "Egg": "ผู้บริจาคไข่" },
   "gender": { "Male": "ชาย", "Female": "หญิง" },
   "eyes": { "Green": "สีเขียว", "Blue": "สีน้ำเงิน", "Brown": "สีน้ำตาล", "Hazel": "สีเฮเซล", "Grey": "สีเทา" },

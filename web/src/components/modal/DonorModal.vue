@@ -48,6 +48,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useDonorsStore } from "@/stores/donors";
 import { useFiltersStore } from "@/stores/filters";
+import { useConfirmStore } from "@/stores/confirm";
 import { updateCard, createCard, deleteCard } from "@/api/cards";
 import { listPhotos, uploadPhoto, deletePhoto } from "@/api/photos";
 import type { CardDto, PhotoCategory, PhotoDto } from "@/api/types";
@@ -72,6 +73,7 @@ const emit = defineEmits<{ close: []; saved: [c: CardDto] }>();
 const { t } = useI18n();
 const donors = useDonorsStore();
 const filters = useFiltersStore();
+const confirm = useConfirmStore();
 
 const donor = computed(() => donors.current);
 const draft = ref<CardDto>(emptyCard());
@@ -295,7 +297,14 @@ async function save() {
 }
 
 async function deleteDonor() {
-  if (!window.confirm(t("modal.confirmDelete"))) return;
+  const ok = await confirm.ask({
+    title: t("confirm.deleteTitle"),
+    message: t("confirm.deleteMessage"),
+    confirmText: t("confirm.deleteConfirm"),
+    cancelText: t("confirm.cancel"),
+    tone: "danger",
+  });
+  if (!ok) return;
   await deleteCard(props.id);
   donors.fetchList({ ...filters.$state });
   emit("close");

@@ -1,5 +1,10 @@
 {
   "app": { "title": "捐献者", "logout": "退出登录" },
+  "confirm": {
+    "cancel": "取消",
+    "logoutTitle": "退出登录？", "logoutMessage": "您需要重新登录。", "logoutConfirm": "退出登录",
+    "deleteTitle": "删除捐献者？", "deleteMessage": "此操作无法撤销。", "deleteConfirm": "删除"
+  },
   "donorType": { "Sperm": "精子捐献者", "Egg": "卵子捐献者" },
   "gender": { "Male": "男", "Female": "女" },
   "eyes": { "Green": "绿色", "Blue": "蓝色", "Brown": "棕色", "Hazel": "榛色", "Grey": "灰色" },
