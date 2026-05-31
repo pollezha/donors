@@ -24,8 +24,8 @@
       />
       <AuthedImage
         v-else-if="mainItem && mainItem.photoId"
-        :src="photoContentUrl(mainItem.photoId)" fit="blur"
-        class="absolute inset-0 w-full h-full"
+        :src="photoContentUrl(mainItem.photoId)"
+        class="absolute inset-0 w-full h-full object-cover"
       />
       <div v-else class="absolute inset-0 grid place-items-center text-neutral-400 text-sm">
         {{ editing ? t("modal.addPhoto") : "no photo" }}

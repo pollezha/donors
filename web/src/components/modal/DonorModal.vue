@@ -257,6 +257,12 @@ const childhoodItems = computed((): NormalizedItem[] => {
   return [...persisted, ...pend];
 });
 
+// The catalog card shows photoIds[0], so the Main photo must come first.
+function mainFirstIds(ids: string[]): string[] {
+  const mainId = photos.value.find(p => p.category === "Main" && ids.includes(p.id))?.id;
+  return mainId ? [mainId, ...ids.filter(id => id !== mainId)] : ids;
+}
+
 async function save() {
   saving.value = true;
   try {
@@ -276,6 +282,7 @@ async function save() {
       if (c) {
         // Upload deferred pending photos with a per-category orderIndex
         const newIds: string[] = [];
+        let mainUploadedId: string | null = null;
         const orderByCategory: Record<string, number> = {};
         for (const entry of pending.value) {
           const ix = orderByCategory[entry.category] ?? 0;
@@ -283,14 +290,18 @@ async function save() {
           try {
             const p = await uploadPhoto(c.id, entry.file, entry.category, ix);
             newIds.push(p.id);
+            if (entry.category === "Main") mainUploadedId = p.id;
           } catch {
             // skip failed uploads
           }
         }
-        // If any photos were uploaded, update the card with the new photoIds
+        // If any photos were uploaded, update the card — Main photo first (card thumbnail).
         let finalCard = c;
         if (newIds.length > 0) {
-          const updated = await updateCard(c.id, { ...c, photoIds: [...c.photoIds, ...newIds] });
+          const ordered = mainUploadedId
+            ? [mainUploadedId, ...newIds.filter(id => id !== mainUploadedId)]
+            : newIds;
+          const updated = await updateCard(c.id, { ...c, photoIds: [...c.photoIds, ...ordered] });
           if (updated) finalCard = updated;
         }
         // Revoke and clear all pending urls
@@ -305,6 +316,7 @@ async function save() {
         donors.fetchList({ ...filters.$state });
       }
     } else {
+      draft.value.photoIds = mainFirstIds(draft.value.photoIds);
       const c = await updateCard(props.id, { ...draft.value });
       if (c) {
         if (previousMainId) {
