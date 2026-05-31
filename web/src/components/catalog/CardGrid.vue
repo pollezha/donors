@@ -1,9 +1,9 @@
 <template>
-  <div v-if="loading" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+  <div v-if="loading" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
     <CardSkeleton v-for="i in 6" :key="i" />
   </div>
   <EmptyCatalog v-else-if="cards.length === 0" :filtered="filtered" @reset="$emit('reset')" />
-  <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-4">
+  <div v-else class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
     <DonorCard v-for="c in cards" :key="c.id" :card="c" />
   </div>
 </template>

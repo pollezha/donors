@@ -1,48 +1,56 @@
 <template>
-  <div class="fixed inset-0 z-40 bg-black/50 flex items-end justify-center" @click.self="$emit('close')">
-    <div class="w-full max-w-5xl h-[75vh] bg-white rounded-t-2xl shadow-2xl flex flex-col overflow-hidden">
-      <!-- Fixed header (does not scroll) -->
-      <header class="flex items-center justify-between p-4 border-b shrink-0">
-        <h2 class="text-lg font-semibold truncate">
-          {{ donors.currentLoading ? t("common.loading") : (draft.name || t("modal.newDonor")) }}
-        </h2>
-        <div v-if="!donors.currentLoading" class="flex items-center gap-2 shrink-0">
-          <button v-if="!editing && props.id !== 'new'"
-            class="rounded-lg border border-red-300 px-3 py-1 text-sm text-red-600 hover:bg-red-50"
-            @click="deleteDonor">{{ t("modal.delete") }}</button>
-          <button v-if="!editing"
-            class="rounded-lg border px-3 py-1 text-sm hover:bg-neutral-50"
-            @click="editing = true">{{ t("modal.edit") }}</button>
-          <template v-else>
-            <button class="rounded-lg border px-3 py-1 text-sm" @click="cancel">{{ t("modal.cancel") }}</button>
-            <button class="rounded-lg bg-neutral-900 text-white px-3 py-1 text-sm" :disabled="saving" @click="save">{{ saving ? "…" : t("modal.save") }}</button>
-          </template>
-          <button class="ml-2 text-neutral-500 hover:text-neutral-900" @click="$emit('close')">✕</button>
-        </div>
-        <button v-else class="text-neutral-500 hover:text-neutral-900" @click="$emit('close')">✕</button>
-      </header>
+  <div class="fixed inset-0 z-40 flex justify-end">
+    <!-- Backdrop -->
+    <Transition name="fade" appear>
+      <div class="absolute inset-0 bg-black/40" @click="$emit('close')" />
+    </Transition>
 
-      <!-- Single scroll area -->
-      <div class="flex-1 overflow-y-auto">
-        <div v-if="donors.currentLoading" class="p-12 text-center text-neutral-500">{{ t("common.loading") }}</div>
-        <div v-else-if="props.id === 'new' || donor" class="grid grid-cols-1 lg:grid-cols-[280px_1fr] lg:items-start">
-          <ModalLeftColumn
-            :donor="draft"
-            :editing="editing"
-            :main-item="mainItem"
-            @add-photo="({ category, file }) => addPhoto(category, file)"
-          />
-          <ModalRightColumn
-            :donor="draft"
-            :editing="editing"
-            :gallery-items="galleryItems"
-            :childhood-items="childhoodItems"
-            @add-photo="({ category, file }) => addPhoto(category, file)"
-            @remove-photo="removePhoto"
-          />
+    <!-- Right-side detail drawer -->
+    <Transition name="slide" appear>
+      <div class="relative h-full w-full sm:max-w-xl lg:max-w-2xl bg-white shadow-2xl flex flex-col">
+        <!-- Fixed header -->
+        <header class="flex items-center justify-between gap-2 p-4 border-b shrink-0">
+          <h2 class="text-lg font-semibold truncate">
+            {{ donors.currentLoading ? t("common.loading") : (draft.name || t("modal.newDonor")) }}
+          </h2>
+          <div v-if="!donors.currentLoading" class="flex items-center gap-2 shrink-0">
+            <button v-if="!editing && props.id !== 'new'"
+              class="rounded-lg border border-red-300 px-3 py-1.5 text-sm text-red-600 hover:bg-red-50"
+              @click="deleteDonor">{{ t("modal.delete") }}</button>
+            <button v-if="!editing"
+              class="rounded-lg border px-3 py-1.5 text-sm hover:bg-neutral-50"
+              @click="editing = true">{{ t("modal.edit") }}</button>
+            <template v-else>
+              <button class="rounded-lg border px-3 py-1.5 text-sm" @click="cancel">{{ t("modal.cancel") }}</button>
+              <button class="rounded-lg bg-neutral-900 text-white px-3 py-1.5 text-sm" :disabled="saving" @click="save">{{ saving ? "…" : t("modal.save") }}</button>
+            </template>
+            <button class="ml-1 p-1 text-neutral-500 hover:text-neutral-900" aria-label="Close" @click="$emit('close')">✕</button>
+          </div>
+          <button v-else class="p-1 text-neutral-500 hover:text-neutral-900" aria-label="Close" @click="$emit('close')">✕</button>
+        </header>
+
+        <!-- Single scroll area (photo on top, fields below) -->
+        <div class="flex-1 overflow-y-auto">
+          <div v-if="donors.currentLoading" class="p-12 text-center text-neutral-500">{{ t("common.loading") }}</div>
+          <template v-else-if="props.id === 'new' || donor">
+            <ModalLeftColumn
+              :donor="draft"
+              :editing="editing"
+              :main-item="mainItem"
+              @add-photo="({ category, file }) => addPhoto(category, file)"
+            />
+            <ModalRightColumn
+              :donor="draft"
+              :editing="editing"
+              :gallery-items="galleryItems"
+              :childhood-items="childhoodItems"
+              @add-photo="({ category, file }) => addPhoto(category, file)"
+              @remove-photo="removePhoto"
+            />
+          </template>
         </div>
       </div>
-    </div>
+    </Transition>
   </div>
 </template>
 
@@ -320,3 +328,22 @@ async function deleteDonor() {
 }
 
 </script>
+
+<style scoped>
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.2s ease;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+.slide-enter-active,
+.slide-leave-active {
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.slide-enter-from,
+.slide-leave-to {
+  transform: translateX(100%);
+}
+</style>
