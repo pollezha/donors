@@ -23,13 +23,13 @@
 
     <div class="px-3 py-3 flex flex-wrap gap-2">
       <Pill v-if="card.height" class="tabular-nums">{{ card.height }} cm</Pill>
-      <Pill v-if="card.blood">{{ t(`blood.${card.blood}`) }}</Pill>
-      <Pill v-if="card.eyes">{{ t(`eyes.${card.eyes}`) }}</Pill>
-      <Pill v-if="card.hair">{{ t(`hair.${card.hair}`) }}</Pill>
+      <Pill v-if="card.blood">{{ enumLabel('blood', dict.valueOf(card.blood)) }}</Pill>
+      <Pill v-if="card.eyes">{{ enumLabel('eyes', dict.valueOf(card.eyes)) }}</Pill>
+      <Pill v-if="card.hair">{{ enumLabel('hair', dict.valueOf(card.hair)) }}</Pill>
     </div>
 
     <div class="px-3 py-2 border-t border-neutral-200 flex items-center justify-between gap-2">
-      <span class="text-sm text-neutral-600 truncate">📍 {{ card.location ?? "—" }}</span>
+      <span class="text-sm text-neutral-600 truncate">📍 {{ dict.valueOf(card.location) || "—" }}</span>
       <span class="text-xl font-bold text-emerald-600 whitespace-nowrap tabular-nums">{{ card.price || "—" }}</span>
     </div>
   </RouterLink>
@@ -37,21 +37,20 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
 import type { CardDto } from "@/api/types";
 import { useDictionariesStore } from "@/stores/dictionaries";
+import { enumLabel } from "@/lib/enum-labels";
 import { photoContentUrl } from "@/api/photos";
 import Pill from "@/components/ui/Pill.vue";
 import AuthedImage from "@/components/ui/AuthedImage.vue";
 
 const props = defineProps<{ card: CardDto }>();
-const { t } = useI18n();
 const route = useRoute();
 const dict = useDictionariesStore();
 const currentQuery = computed(() => ({ ...route.query }));
 const flag = computed(() => dict.flagFor(props.card.passport));
-const ccShort = computed(() => props.card.passport?.slice(0, 2).toUpperCase() ?? "");
+const ccShort = computed(() => (dict.codeOf(props.card.passport) ?? "").toUpperCase());
 const genderGlyph = computed(() =>
   props.card.gender === "Male" ? "♂" : props.card.gender === "Female" ? "♀" : "?");
 const mainPhotoUrl = computed(() => props.card.photoIds[0] ? photoContentUrl(props.card.photoIds[0]) : null);

@@ -17,27 +17,28 @@
       @update:values="(v) => (store.heightGroups = v)"
     />
     <FilterPill
-      :label="t('filter.blood')" :values="store.blood ?? []" :options="dict.bloodGroups"
-      :label-fn="(k) => t(`blood.${k}`)"
+      :label="t('filter.blood')" :values="store.blood ?? []" :options="dict.bloodOptions"
+      :label-fn="(id) => enumLabel('blood', dict.valueOf(id))"
       @update:values="(v) => (store.blood = v)"
     />
     <FilterPill
-      :label="t('filter.eyes')" :values="store.eyes ?? []" :options="dict.eyeColors" searchable
-      :label-fn="(k) => enumLabel('eyes', k)"
+      :label="t('filter.eyes')" :values="store.eyes ?? []" :options="dict.eyeOptions" searchable
+      :label-fn="(id) => enumLabel('eyes', dict.valueOf(id))"
       @update:values="(v) => (store.eyes = v)"
     />
     <FilterPill
-      :label="t('filter.hair')" :values="store.hair ?? []" :options="dict.hairColors" searchable
-      :label-fn="(k) => enumLabel('hair', k)"
+      :label="t('filter.hair')" :values="store.hair ?? []" :options="dict.hairOptions" searchable
+      :label-fn="(id) => enumLabel('hair', dict.valueOf(id))"
       @update:values="(v) => (store.hair = v)"
     />
     <FilterPill
-      :label="t('filter.passport')" :values="store.passport ?? []" :options="dict.passports" searchable
-      :label-fn="(k) => enumLabel('passport', k)"
+      :label="t('filter.passport')" :values="store.passport ?? []" :options="dict.passportOptions" searchable
+      :label-fn="(id) => enumLabel('passport', dict.valueOf(id))"
       @update:values="(v) => (store.passport = v)"
     />
     <FilterPill
-      :label="t('filter.location')" :values="store.location ?? []" :options="dict.locations" searchable
+      :label="t('filter.location')" :values="store.location ?? []" :options="dict.locationOptions" searchable
+      :label-fn="(id) => dict.valueOf(id)"
       @update:values="(v) => (store.location = v)"
     />
     <FilterPill

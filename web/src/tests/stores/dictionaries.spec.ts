@@ -6,18 +6,18 @@ import { useDictionariesStore } from "@/stores/dictionaries";
 
 const MOCK_PAYLOAD = {
   eyes: [
-    { value: "Blue", code: null },
-    { value: "Green", code: null },
+    { id: "e-blue", value: "Blue", code: "blue" },
+    { id: "e-green", value: "Green", code: "green" },
   ],
   hair: [
-    { value: "Black", code: null },
+    { id: "h-black", value: "Black", code: "black" },
   ],
   blood: [
-    { value: "A(1)+", code: null },
+    { id: "b-a1p", value: "A(1)+", code: null },
   ],
   country: [
-    { value: "Russia", code: "RU" },
-    { value: "Germany", code: "DE" },
+    { id: "c-ru", value: "Russia", code: "RU" },
+    { id: "c-de", value: "Germany", code: "DE" },
   ],
 };
 
@@ -30,37 +30,42 @@ describe("dictionariesStore", () => {
     mock.onGet("/api/dictionaries").reply(200, MOCK_PAYLOAD);
   });
 
-  it("load() populates eyeColors and passports", async () => {
+  it("load() populates id option lists", async () => {
     const store = useDictionariesStore();
     await store.load();
-    expect(store.eyeColors).toContain("Blue");
-    expect(store.eyeColors).toContain("Green");
-    expect(store.passports).toContain("Russia");
-    expect(store.passports).toContain("Germany");
+    expect(store.eyeOptions).toContain("e-blue");
+    expect(store.eyeOptions).toContain("e-green");
+    expect(store.passportOptions).toContain("c-ru");
+    expect(store.passportOptions).toContain("c-de");
+    expect(store.locationOptions).toContain("c-ru");
   });
 
-  it("load() builds countryToCc correctly", async () => {
+  it("valueOf and codeOf resolve entry by id", async () => {
     const store = useDictionariesStore();
     await store.load();
-    expect(store.countryToCc["Russia"]).toBe("RU");
-    expect(store.countryToCc["Germany"]).toBe("DE");
+    expect(store.valueOf("c-ru")).toBe("Russia");
+    expect(store.codeOf("c-ru")).toBe("RU");
+    expect(store.valueOf("e-blue")).toBe("Blue");
   });
 
-  it("flagFor returns correct emoji for known country", async () => {
+  it("valueOf returns empty string for unknown id", async () => {
     const store = useDictionariesStore();
     await store.load();
-    expect(store.flagFor("Russia")).toBe("🇷🇺");
+    expect(store.valueOf("nope")).toBe("");
+    expect(store.valueOf(null)).toBe("");
+    expect(store.codeOf("nope")).toBeNull();
   });
 
-  it("flagFor returns globe for unknown country", async () => {
+  it("flagFor returns correct emoji for known country id", async () => {
     const store = useDictionariesStore();
     await store.load();
-    expect(store.flagFor("Nowhere")).toBe("🌐");
+    expect(store.flagFor("c-ru")).toBe("🇷🇺");
   });
 
-  it("flagFor returns globe for null/undefined", async () => {
+  it("flagFor returns globe for unknown id and null", async () => {
     const store = useDictionariesStore();
     await store.load();
+    expect(store.flagFor("nope")).toBe("🌐");
     expect(store.flagFor(null)).toBe("🌐");
     expect(store.flagFor(undefined)).toBe("🌐");
   });
@@ -69,7 +74,6 @@ describe("dictionariesStore", () => {
     const store = useDictionariesStore();
     await store.load();
     await store.load();
-    // Only one GET should have been made
     expect(mock.history.get.length).toBe(1);
   });
 });

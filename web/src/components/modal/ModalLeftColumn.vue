@@ -100,7 +100,7 @@ function onFileChange(e: Event) {
 }
 
 const flag = computed(() => dict.flagFor(props.donor.passport));
-const ccShort = computed(() => props.donor.passport?.slice(0, 2).toUpperCase() ?? "");
+const ccShort = computed(() => (dict.codeOf(props.donor.passport) ?? "").toUpperCase());
 const genderGlyph = computed(() =>
   props.donor.gender === "Male" ? "♂" : props.donor.gender === "Female" ? "♀" : "?");
 </script>

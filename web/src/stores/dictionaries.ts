@@ -2,6 +2,11 @@ import { defineStore } from "pinia";
 import { getDictionaries, type DictionaryEntry } from "@/api/dictionaries";
 import { ccToFlag } from "@/lib/flag-emoji";
 
+interface ResolvedEntry {
+  value: string;
+  code: string | null;
+}
+
 interface State {
   loaded: boolean;
   loading: boolean;
@@ -9,6 +14,7 @@ interface State {
   hair: DictionaryEntry[];
   blood: DictionaryEntry[];
   country: DictionaryEntry[];
+  byId: Map<string, ResolvedEntry>;
 }
 
 export const useDictionariesStore = defineStore("dictionaries", {
@@ -19,27 +25,34 @@ export const useDictionariesStore = defineStore("dictionaries", {
     hair: [],
     blood: [],
     country: [],
+    byId: new Map<string, ResolvedEntry>(),
   }),
 
   getters: {
-    eyeColors: (s): string[] => s.eyes.map((e) => e.value),
-    hairColors: (s): string[] => s.hair.map((e) => e.value),
-    bloodGroups: (s): string[] => s.blood.map((e) => e.value),
-    passports: (s): string[] => s.country.map((c) => c.value),
-    locations: (s): string[] => s.country.map((c) => c.value),
-    countryToCc: (s): Record<string, string> =>
-      Object.fromEntries(
-        s.country
-          .filter((c) => c.code !== null)
-          .map((c) => [c.value, c.code as string]),
-      ),
+    eyeOptions: (s): string[] => s.eyes.map((e) => e.id),
+    hairOptions: (s): string[] => s.hair.map((e) => e.id),
+    bloodOptions: (s): string[] => s.blood.map((e) => e.id),
+    passportOptions: (s): string[] => s.country.map((c) => c.id),
+    locationOptions: (s): string[] => s.country.map((c) => c.id),
   },
 
   actions: {
-    flagFor(name: string | null | undefined): string {
-      if (!name) return "🌐";
-      const cc = (this.countryToCc as Record<string, string>)[name];
-      return ccToFlag(cc);
+    valueOf(id: string | null | undefined): string {
+      if (!id) return "";
+      return this.byId.get(id)?.value ?? "";
+    },
+
+    codeOf(id: string | null | undefined): string | null {
+      if (!id) return null;
+      return this.byId.get(id)?.code ?? null;
+    },
+
+    flagFor(id: string | null | undefined): string {
+      return ccToFlag(this.codeOf(id));
+    },
+
+    labelOf(_group: string, id: string | null | undefined): string {
+      return this.valueOf(id);
     },
 
     async load() {
@@ -51,6 +64,11 @@ export const useDictionariesStore = defineStore("dictionaries", {
         this.hair = data.hair;
         this.blood = data.blood;
         this.country = data.country;
+        const map = new Map<string, ResolvedEntry>();
+        for (const e of [...data.eyes, ...data.hair, ...data.blood, ...data.country]) {
+          map.set(e.id, { value: e.value, code: e.code });
+        }
+        this.byId = map;
         this.loaded = true;
       } catch (err) {
         console.error("[dictionaries] failed to load:", err);

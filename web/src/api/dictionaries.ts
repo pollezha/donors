@@ -1,6 +1,7 @@
 import { api } from "./client";
 
 export interface DictionaryEntry {
+  id: string;
   value: string;
   code: string | null;
 }
