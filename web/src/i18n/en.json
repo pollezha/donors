@@ -15,10 +15,13 @@
   },
   "modal": {
     "edit": "Edit", "save": "Save", "cancel": "Cancel", "newDonor": "New donor",
+    "delete": "Delete", "confirmDelete": "Delete this donor?",
+    "addTag": "Add tag",
+    "changePhoto": "Change photo", "addPhoto": "Add photo",
     "section": { "internal": "Internal", "physical": "Physical", "medical": "Medical",
                  "tags": "Tags", "moreInfo": "More information", "video": "Video",
                  "gallery": "Gallery", "childhood": "Childhood / Family" }
   },
-  "card": { "price": "Price", "type": "Type", "ageGroup": "Age group", "heightGroup": "Height group", "extId": "Ext ID" },
+  "card": { "price": "Price", "type": "Type", "ageGroup": "Age group", "heightGroup": "Height group", "extId": "Ext ID", "addDonor": "+ Add donor" },
   "common": { "loading": "Loading...", "empty": "No donors yet", "emptyFilters": "No results — try resetting filters" }
 }
