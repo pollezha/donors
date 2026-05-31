@@ -25,1507 +25,1758 @@ namespace Donors.Storage.Postgres.Migrations
 
             modelBuilder.Entity("Donors.Storage.Postgres.DictionaryRow", b =>
                 {
-                    b.Property<string>("Key")
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)");
 
-                    b.Property<string>("Value")
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
-
-                    b.Property<string>("Code")
-                        .HasMaxLength(8)
-                        .HasColumnType("character varying(8)");
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
 
                     b.Property<int>("SortOrder")
                         .HasColumnType("integer");
 
-                    b.HasKey("Key", "Value");
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
 
-                    b.HasIndex("Key");
+                    b.HasKey("Id");
+
+                    b.HasIndex("Key", "Code")
+                        .IsUnique();
+
+                    b.HasIndex("Key", "Value")
+                        .IsUnique();
 
                     b.ToTable("dictionary_entries", (string)null);
 
                     b.HasData(
                         new
                         {
+                            Id = new Guid("49ee1dba-703a-5dd1-a5f0-35d2502ed1bf"),
+                            Code = "amber",
                             Key = "eyes",
-                            Value = "Amber",
-                            SortOrder = 0
+                            SortOrder = 0,
+                            Value = "Amber"
                         },
                         new
                         {
+                            Id = new Guid("79614420-7641-592e-bdaf-1cd1873ef4cf"),
+                            Code = "blue",
                             Key = "eyes",
-                            Value = "Blue",
-                            SortOrder = 1
+                            SortOrder = 1,
+                            Value = "Blue"
                         },
                         new
                         {
+                            Id = new Guid("d506d1db-eb0c-57d0-96f8-bec8536ef239"),
+                            Code = "brown",
                             Key = "eyes",
-                            Value = "Brown",
-                            SortOrder = 2
+                            SortOrder = 2,
+                            Value = "Brown"
                         },
                         new
                         {
+                            Id = new Guid("b3d12789-8f2b-5640-b7be-8e67c22ddf6d"),
+                            Code = "green",
                             Key = "eyes",
-                            Value = "Green",
-                            SortOrder = 3
+                            SortOrder = 3,
+                            Value = "Green"
                         },
                         new
                         {
+                            Id = new Guid("b0e67381-a893-5ad0-a276-4464a0034b6e"),
+                            Code = "grey",
                             Key = "eyes",
-                            Value = "Grey",
-                            SortOrder = 4
+                            SortOrder = 4,
+                            Value = "Grey"
                         },
                         new
                         {
+                            Id = new Guid("683f56b0-0f32-5782-878d-71fe308d404d"),
+                            Code = "hazel",
                             Key = "eyes",
-                            Value = "Hazel",
-                            SortOrder = 5
+                            SortOrder = 5,
+                            Value = "Hazel"
                         },
                         new
                         {
+                            Id = new Guid("e5d9c1d8-2ffa-5b70-885c-5024eed36659"),
+                            Code = "black",
                             Key = "eyes",
-                            Value = "Black",
-                            SortOrder = 6
+                            SortOrder = 6,
+                            Value = "Black"
                         },
                         new
                         {
+                            Id = new Guid("b7197d82-9020-5a89-8b7d-c741e5deab02"),
+                            Code = "black",
                             Key = "hair",
-                            Value = "Black",
-                            SortOrder = 0
+                            SortOrder = 0,
+                            Value = "Black"
                         },
                         new
                         {
+                            Id = new Guid("8bb201a1-861c-510e-8775-28fd1862765c"),
+                            Code = "blonde",
                             Key = "hair",
-                            Value = "Blonde",
-                            SortOrder = 1
+                            SortOrder = 1,
+                            Value = "Blonde"
                         },
                         new
                         {
+                            Id = new Guid("a24c2737-2a2c-5b22-aeee-deace784c3a6"),
+                            Code = "brown",
                             Key = "hair",
-                            Value = "Brown",
-                            SortOrder = 2
+                            SortOrder = 2,
+                            Value = "Brown"
                         },
                         new
                         {
+                            Id = new Guid("0fe65d6f-78d5-5271-ac27-7aeb2b416602"),
+                            Code = "brunette",
                             Key = "hair",
-                            Value = "Brunette",
-                            SortOrder = 3
+                            SortOrder = 3,
+                            Value = "Brunette"
                         },
                         new
                         {
+                            Id = new Guid("a198c4f2-cfcb-5329-999f-5b820c996d9f"),
+                            Code = "auburn",
                             Key = "hair",
-                            Value = "Auburn",
-                            SortOrder = 4
+                            SortOrder = 4,
+                            Value = "Auburn"
                         },
                         new
                         {
+                            Id = new Guid("e2d3623c-a056-522c-81b0-2421c35cad64"),
+                            Code = "red",
                             Key = "hair",
-                            Value = "Red",
-                            SortOrder = 5
+                            SortOrder = 5,
+                            Value = "Red"
                         },
                         new
                         {
+                            Id = new Guid("09397218-7eed-5e58-acf9-7293ad8c252a"),
+                            Code = "chestnut",
                             Key = "hair",
-                            Value = "Chestnut",
-                            SortOrder = 6
+                            SortOrder = 6,
+                            Value = "Chestnut"
                         },
                         new
                         {
+                            Id = new Guid("9af8865d-3bf9-58e0-bdad-64c2322e291e"),
+                            Code = "grey",
                             Key = "hair",
-                            Value = "Grey",
-                            SortOrder = 7
+                            SortOrder = 7,
+                            Value = "Grey"
                         },
                         new
                         {
+                            Id = new Guid("68b60079-7c80-56aa-ac20-582b0c612444"),
+                            Code = "white",
                             Key = "hair",
-                            Value = "White",
-                            SortOrder = 8
+                            SortOrder = 8,
+                            Value = "White"
                         },
                         new
                         {
+                            Id = new Guid("102c4d17-af5a-5a88-850b-18a57e893849"),
+                            Code = "bald",
                             Key = "hair",
-                            Value = "Bald",
-                            SortOrder = 9
+                            SortOrder = 9,
+                            Value = "Bald"
                         },
                         new
                         {
+                            Id = new Guid("b03ca1b4-8639-596d-a74b-fda4d68c571e"),
+                            Code = "a1-plus",
                             Key = "blood",
-                            Value = "A(1)+",
-                            SortOrder = 0
+                            SortOrder = 0,
+                            Value = "A(1)+"
                         },
                         new
                         {
+                            Id = new Guid("76acd190-5300-54f7-ac4c-2da30c6e7d6a"),
+                            Code = "a2-plus",
                             Key = "blood",
-                            Value = "A(2)+",
-                            SortOrder = 1
+                            SortOrder = 1,
+                            Value = "A(2)+"
                         },
                         new
                         {
+                            Id = new Guid("c2007c8e-9cbb-5e8a-961f-9a89abceda87"),
+                            Code = "b3-plus",
                             Key = "blood",
-                            Value = "B(3)+",
-                            SortOrder = 2
+                            SortOrder = 2,
+                            Value = "B(3)+"
                         },
                         new
                         {
+                            Id = new Guid("96da4c9c-2fac-5931-9f28-e1a9ff715059"),
+                            Code = "ab4-plus",
                             Key = "blood",
-                            Value = "AB(4)+",
-                            SortOrder = 3
+                            SortOrder = 3,
+                            Value = "AB(4)+"
                         },
                         new
                         {
+                            Id = new Guid("51d76133-7f87-54fc-be65-6362967e77bb"),
+                            Code = "a1-minus",
                             Key = "blood",
-                            Value = "A(1)-",
-                            SortOrder = 4
+                            SortOrder = 4,
+                            Value = "A(1)-"
                         },
                         new
                         {
+                            Id = new Guid("dfd3f74d-4ef9-5ac9-a538-a8e4795aa80c"),
+                            Code = "a2-minus",
                             Key = "blood",
-                            Value = "A(2)-",
-                            SortOrder = 5
+                            SortOrder = 5,
+                            Value = "A(2)-"
                         },
                         new
                         {
+                            Id = new Guid("356e61a1-9833-5b0a-a0c5-bc85ab1cd989"),
+                            Code = "b3-minus",
                             Key = "blood",
-                            Value = "B(3)-",
-                            SortOrder = 6
+                            SortOrder = 6,
+                            Value = "B(3)-"
                         },
                         new
                         {
+                            Id = new Guid("2184ce16-4c56-5515-a50a-81b8a060e538"),
+                            Code = "ab4-minus",
                             Key = "blood",
-                            Value = "AB(4)-",
-                            SortOrder = 7
+                            SortOrder = 7,
+                            Value = "AB(4)-"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Afghanistan",
+                            Id = new Guid("0245ec19-fe24-59e4-a21e-c10f3e0d8755"),
                             Code = "AF",
-                            SortOrder = 0
+                            Key = "country",
+                            SortOrder = 0,
+                            Value = "Afghanistan"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Albania",
+                            Id = new Guid("e0814619-fed2-569b-a654-24814353779c"),
                             Code = "AL",
-                            SortOrder = 1
+                            Key = "country",
+                            SortOrder = 1,
+                            Value = "Albania"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Algeria",
+                            Id = new Guid("85b88b7c-0621-54bd-a30c-289269d5057d"),
                             Code = "DZ",
-                            SortOrder = 2
+                            Key = "country",
+                            SortOrder = 2,
+                            Value = "Algeria"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Andorra",
+                            Id = new Guid("6a371a08-996b-52d4-bccb-207d824e544f"),
                             Code = "AD",
-                            SortOrder = 3
+                            Key = "country",
+                            SortOrder = 3,
+                            Value = "Andorra"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Angola",
+                            Id = new Guid("c6e55a9c-eb5c-5089-afcd-ccedd3ffac47"),
                             Code = "AO",
-                            SortOrder = 4
+                            Key = "country",
+                            SortOrder = 4,
+                            Value = "Angola"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Antigua & Barbuda",
+                            Id = new Guid("558ce65c-849e-56d4-81ea-3f7f07600ef0"),
                             Code = "AG",
-                            SortOrder = 5
+                            Key = "country",
+                            SortOrder = 5,
+                            Value = "Antigua & Barbuda"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Argentina",
+                            Id = new Guid("4406cc1e-ad5c-5892-b8e8-050e28570c0d"),
                             Code = "AR",
-                            SortOrder = 6
+                            Key = "country",
+                            SortOrder = 6,
+                            Value = "Argentina"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Armenia",
+                            Id = new Guid("ec57dbb3-7fa0-5511-8a4e-ec4b9ae85e4f"),
                             Code = "AM",
-                            SortOrder = 7
+                            Key = "country",
+                            SortOrder = 7,
+                            Value = "Armenia"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Australia",
+                            Id = new Guid("faf820e1-3e00-51af-aa55-c641ff4985e4"),
                             Code = "AU",
-                            SortOrder = 8
+                            Key = "country",
+                            SortOrder = 8,
+                            Value = "Australia"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Austria",
+                            Id = new Guid("66c17121-762c-56c5-9e45-495d9be09ed2"),
                             Code = "AT",
-                            SortOrder = 9
+                            Key = "country",
+                            SortOrder = 9,
+                            Value = "Austria"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Azerbaijan",
+                            Id = new Guid("500b01b8-be99-5a71-a515-da78e43d7567"),
                             Code = "AZ",
-                            SortOrder = 10
+                            Key = "country",
+                            SortOrder = 10,
+                            Value = "Azerbaijan"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Bahamas",
+                            Id = new Guid("7dd9ed11-d952-50d7-85b3-8ce5538115c4"),
                             Code = "BS",
-                            SortOrder = 11
+                            Key = "country",
+                            SortOrder = 11,
+                            Value = "Bahamas"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Bahrain",
+                            Id = new Guid("f69d3652-5050-5b49-a700-e4677cd6af2d"),
                             Code = "BH",
-                            SortOrder = 12
+                            Key = "country",
+                            SortOrder = 12,
+                            Value = "Bahrain"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Bangladesh",
+                            Id = new Guid("9be8c923-be9a-548d-96e0-636d25000db2"),
                             Code = "BD",
-                            SortOrder = 13
+                            Key = "country",
+                            SortOrder = 13,
+                            Value = "Bangladesh"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Barbados",
+                            Id = new Guid("cd1aa48a-240c-5d86-b54e-0e8a01f8234d"),
                             Code = "BB",
-                            SortOrder = 14
+                            Key = "country",
+                            SortOrder = 14,
+                            Value = "Barbados"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Belarus",
+                            Id = new Guid("d4f44945-6c29-52ba-bdb1-7c358640c94d"),
                             Code = "BY",
-                            SortOrder = 15
+                            Key = "country",
+                            SortOrder = 15,
+                            Value = "Belarus"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Belgium",
+                            Id = new Guid("d6e8ab11-7146-58d7-aa6b-e877c46536fc"),
                             Code = "BE",
-                            SortOrder = 16
+                            Key = "country",
+                            SortOrder = 16,
+                            Value = "Belgium"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Belize",
+                            Id = new Guid("61ef7419-7e78-55a7-bcce-e5292946272d"),
                             Code = "BZ",
-                            SortOrder = 17
+                            Key = "country",
+                            SortOrder = 17,
+                            Value = "Belize"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Benin",
+                            Id = new Guid("9a7720a6-4381-5000-8e41-f2e8331f910b"),
                             Code = "BJ",
-                            SortOrder = 18
+                            Key = "country",
+                            SortOrder = 18,
+                            Value = "Benin"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Bhutan",
+                            Id = new Guid("5684d89e-2cd2-5f20-8b2e-342aff2a2ce0"),
                             Code = "BT",
-                            SortOrder = 19
+                            Key = "country",
+                            SortOrder = 19,
+                            Value = "Bhutan"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Bolivia",
+                            Id = new Guid("69fba41c-1e2a-5f0f-a2fa-4b7500fb9955"),
                             Code = "BO",
-                            SortOrder = 20
+                            Key = "country",
+                            SortOrder = 20,
+                            Value = "Bolivia"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Bosnia & Herzegovina",
+                            Id = new Guid("7dffedb1-6885-5999-a4b3-6655907896cf"),
                             Code = "BA",
-                            SortOrder = 21
+                            Key = "country",
+                            SortOrder = 21,
+                            Value = "Bosnia & Herzegovina"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Botswana",
+                            Id = new Guid("bef27845-def0-5a47-9f84-c61e93aed741"),
                             Code = "BW",
-                            SortOrder = 22
+                            Key = "country",
+                            SortOrder = 22,
+                            Value = "Botswana"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Brazil",
+                            Id = new Guid("f2785866-ee25-5800-a2b3-c46b1f2a3b36"),
                             Code = "BR",
-                            SortOrder = 23
+                            Key = "country",
+                            SortOrder = 23,
+                            Value = "Brazil"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Brunei",
+                            Id = new Guid("6b8e11e3-f9f5-5b7d-b1eb-b16d2821ceb2"),
                             Code = "BN",
-                            SortOrder = 24
+                            Key = "country",
+                            SortOrder = 24,
+                            Value = "Brunei"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Bulgaria",
+                            Id = new Guid("d1ccb3b3-3be3-59e3-92e3-7c958a2142d1"),
                             Code = "BG",
-                            SortOrder = 25
+                            Key = "country",
+                            SortOrder = 25,
+                            Value = "Bulgaria"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Burkina Faso",
+                            Id = new Guid("eac21aaa-cbd8-5a50-b644-59b658ec6a42"),
                             Code = "BF",
-                            SortOrder = 26
+                            Key = "country",
+                            SortOrder = 26,
+                            Value = "Burkina Faso"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Burundi",
+                            Id = new Guid("ccb2bfc7-64a0-599e-99f8-d7440a4fc287"),
                             Code = "BI",
-                            SortOrder = 27
+                            Key = "country",
+                            SortOrder = 27,
+                            Value = "Burundi"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Cabo Verde",
+                            Id = new Guid("d2947524-4ccd-5eae-8186-4b16fc823aca"),
                             Code = "CV",
-                            SortOrder = 28
+                            Key = "country",
+                            SortOrder = 28,
+                            Value = "Cabo Verde"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Cambodia",
+                            Id = new Guid("22c4ae1d-6770-5d56-9f13-bc207a73dbdf"),
                             Code = "KH",
-                            SortOrder = 29
+                            Key = "country",
+                            SortOrder = 29,
+                            Value = "Cambodia"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Cameroon",
+                            Id = new Guid("14077c45-bb3f-5fd9-b22e-f347692984b4"),
                             Code = "CM",
-                            SortOrder = 30
+                            Key = "country",
+                            SortOrder = 30,
+                            Value = "Cameroon"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Canada",
+                            Id = new Guid("a2dd830b-8c07-57e5-b6b9-b1ee6f61b8f3"),
                             Code = "CA",
-                            SortOrder = 31
+                            Key = "country",
+                            SortOrder = 31,
+                            Value = "Canada"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Central African Republic",
+                            Id = new Guid("6c7b4ad2-84d1-53a5-af0b-a57bab799910"),
                             Code = "CF",
-                            SortOrder = 32
+                            Key = "country",
+                            SortOrder = 32,
+                            Value = "Central African Republic"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Chad",
+                            Id = new Guid("e7a98ccf-1dd7-5039-a91a-d9a385980175"),
                             Code = "TD",
-                            SortOrder = 33
+                            Key = "country",
+                            SortOrder = 33,
+                            Value = "Chad"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Chile",
+                            Id = new Guid("82533942-7631-5a3e-8c5f-483b5cc595aa"),
                             Code = "CL",
-                            SortOrder = 34
+                            Key = "country",
+                            SortOrder = 34,
+                            Value = "Chile"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "China",
+                            Id = new Guid("c8c1d1bc-cf5e-5cce-b2b3-90f154c2d45d"),
                             Code = "CN",
-                            SortOrder = 35
+                            Key = "country",
+                            SortOrder = 35,
+                            Value = "China"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Colombia",
+                            Id = new Guid("f253c8ba-fb0d-59d9-9fd3-cc12bef70474"),
                             Code = "CO",
-                            SortOrder = 36
+                            Key = "country",
+                            SortOrder = 36,
+                            Value = "Colombia"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Comoros",
+                            Id = new Guid("cbd9aaa6-aa5e-5a24-8354-08f2649d9963"),
                             Code = "KM",
-                            SortOrder = 37
+                            Key = "country",
+                            SortOrder = 37,
+                            Value = "Comoros"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Congo",
+                            Id = new Guid("3e9bfcf4-6b14-52e3-89dc-35664e764890"),
                             Code = "CG",
-                            SortOrder = 38
+                            Key = "country",
+                            SortOrder = 38,
+                            Value = "Congo"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Congo (DRC)",
+                            Id = new Guid("39d315f5-54e5-57f2-a310-1094c5c6d401"),
                             Code = "CD",
-                            SortOrder = 39
+                            Key = "country",
+                            SortOrder = 39,
+                            Value = "Congo (DRC)"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Costa Rica",
+                            Id = new Guid("0b7d6680-eb15-5d16-acf1-df861975f097"),
                             Code = "CR",
-                            SortOrder = 40
+                            Key = "country",
+                            SortOrder = 40,
+                            Value = "Costa Rica"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Croatia",
+                            Id = new Guid("365b2e15-76e5-5dd5-8445-8df931c76220"),
                             Code = "HR",
-                            SortOrder = 41
+                            Key = "country",
+                            SortOrder = 41,
+                            Value = "Croatia"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Cuba",
+                            Id = new Guid("3634e3e2-c199-59aa-b5f1-9d0ee15ac093"),
                             Code = "CU",
-                            SortOrder = 42
+                            Key = "country",
+                            SortOrder = 42,
+                            Value = "Cuba"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Cyprus",
+                            Id = new Guid("6b492ca4-ba9a-52ce-816d-ba48adba67f8"),
                             Code = "CY",
-                            SortOrder = 43
+                            Key = "country",
+                            SortOrder = 43,
+                            Value = "Cyprus"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Czechia",
+                            Id = new Guid("e279a198-7592-5fb7-a1af-a44f3abd0891"),
                             Code = "CZ",
-                            SortOrder = 44
+                            Key = "country",
+                            SortOrder = 44,
+                            Value = "Czechia"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Denmark",
+                            Id = new Guid("379b99f1-254e-559e-89f7-69f4c76e52e5"),
                             Code = "DK",
-                            SortOrder = 45
+                            Key = "country",
+                            SortOrder = 45,
+                            Value = "Denmark"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Djibouti",
+                            Id = new Guid("d95d890e-d467-5370-b2a9-76a925fe76e4"),
                             Code = "DJ",
-                            SortOrder = 46
+                            Key = "country",
+                            SortOrder = 46,
+                            Value = "Djibouti"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Dominica",
+                            Id = new Guid("51bc2c3a-44fe-539b-93ad-dab658702e82"),
                             Code = "DM",
-                            SortOrder = 47
+                            Key = "country",
+                            SortOrder = 47,
+                            Value = "Dominica"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Dominican Republic",
+                            Id = new Guid("550497d0-e506-5700-8b16-5eb1c913f04b"),
                             Code = "DO",
-                            SortOrder = 48
+                            Key = "country",
+                            SortOrder = 48,
+                            Value = "Dominican Republic"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Ecuador",
+                            Id = new Guid("b3ed23e9-1ca5-5f88-abfb-574587d442d5"),
                             Code = "EC",
-                            SortOrder = 49
+                            Key = "country",
+                            SortOrder = 49,
+                            Value = "Ecuador"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Egypt",
+                            Id = new Guid("680bee40-c56a-5dd6-b393-9668190bed9a"),
                             Code = "EG",
-                            SortOrder = 50
+                            Key = "country",
+                            SortOrder = 50,
+                            Value = "Egypt"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "El Salvador",
+                            Id = new Guid("ee4273aa-3a1f-5546-931c-e5ddf83ed2e6"),
                             Code = "SV",
-                            SortOrder = 51
+                            Key = "country",
+                            SortOrder = 51,
+                            Value = "El Salvador"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Equatorial Guinea",
+                            Id = new Guid("019042cb-1327-5d99-88a8-ed12903998c7"),
                             Code = "GQ",
-                            SortOrder = 52
+                            Key = "country",
+                            SortOrder = 52,
+                            Value = "Equatorial Guinea"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Eritrea",
+                            Id = new Guid("b6a4966d-1de4-5d76-9cf1-a3f68209e427"),
                             Code = "ER",
-                            SortOrder = 53
+                            Key = "country",
+                            SortOrder = 53,
+                            Value = "Eritrea"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Estonia",
+                            Id = new Guid("682ead77-c44f-5ad6-b816-b59332a0ef7b"),
                             Code = "EE",
-                            SortOrder = 54
+                            Key = "country",
+                            SortOrder = 54,
+                            Value = "Estonia"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Eswatini",
+                            Id = new Guid("be51a2af-4852-5c6a-8f62-f2dc2f466ea8"),
                             Code = "SZ",
-                            SortOrder = 55
+                            Key = "country",
+                            SortOrder = 55,
+                            Value = "Eswatini"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Ethiopia",
+                            Id = new Guid("b5d84e90-5148-55e8-ae7c-629e21fc5ae5"),
                             Code = "ET",
-                            SortOrder = 56
+                            Key = "country",
+                            SortOrder = 56,
+                            Value = "Ethiopia"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Fiji",
+                            Id = new Guid("e68e11c5-9054-52bf-9220-31ecd09d9b09"),
                             Code = "FJ",
-                            SortOrder = 57
+                            Key = "country",
+                            SortOrder = 57,
+                            Value = "Fiji"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Finland",
+                            Id = new Guid("59285ea7-c661-5815-8c8a-5a0885cc68b5"),
                             Code = "FI",
-                            SortOrder = 58
+                            Key = "country",
+                            SortOrder = 58,
+                            Value = "Finland"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "France",
+                            Id = new Guid("f034ec36-6caf-538d-a757-7133b2d00575"),
                             Code = "FR",
-                            SortOrder = 59
+                            Key = "country",
+                            SortOrder = 59,
+                            Value = "France"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Gabon",
+                            Id = new Guid("91c01bf4-0dd6-56ab-b48f-8235a6e4e0c4"),
                             Code = "GA",
-                            SortOrder = 60
+                            Key = "country",
+                            SortOrder = 60,
+                            Value = "Gabon"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Gambia",
+                            Id = new Guid("b9c68401-2fce-5106-b6f5-edc259228e7d"),
                             Code = "GM",
-                            SortOrder = 61
+                            Key = "country",
+                            SortOrder = 61,
+                            Value = "Gambia"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Georgia",
+                            Id = new Guid("821caba7-92c3-5d1a-b491-95ff57aed260"),
                             Code = "GE",
-                            SortOrder = 62
+                            Key = "country",
+                            SortOrder = 62,
+                            Value = "Georgia"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Germany",
+                            Id = new Guid("38d794d4-f9f6-5a57-8af2-60ea29b49fbd"),
                             Code = "DE",
-                            SortOrder = 63
+                            Key = "country",
+                            SortOrder = 63,
+                            Value = "Germany"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Ghana",
+                            Id = new Guid("c2f96f54-4621-5753-830c-19034aca4eaf"),
                             Code = "GH",
-                            SortOrder = 64
+                            Key = "country",
+                            SortOrder = 64,
+                            Value = "Ghana"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Greece",
+                            Id = new Guid("f7b2cb23-3933-5621-9b68-e84579cc4e92"),
                             Code = "GR",
-                            SortOrder = 65
+                            Key = "country",
+                            SortOrder = 65,
+                            Value = "Greece"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Grenada",
+                            Id = new Guid("aead14f0-4bd2-5aa9-afcb-95071507c509"),
                             Code = "GD",
-                            SortOrder = 66
+                            Key = "country",
+                            SortOrder = 66,
+                            Value = "Grenada"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Guatemala",
+                            Id = new Guid("91ef520b-8075-5e65-ad0f-03a1de96e133"),
                             Code = "GT",
-                            SortOrder = 67
+                            Key = "country",
+                            SortOrder = 67,
+                            Value = "Guatemala"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Guinea",
+                            Id = new Guid("26e388c3-3b3c-5546-bd62-7962df0235b9"),
                             Code = "GN",
-                            SortOrder = 68
+                            Key = "country",
+                            SortOrder = 68,
+                            Value = "Guinea"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Guinea-Bissau",
+                            Id = new Guid("c859c3a8-0ef8-54a3-9bd5-25bc99d3f8fb"),
                             Code = "GW",
-                            SortOrder = 69
+                            Key = "country",
+                            SortOrder = 69,
+                            Value = "Guinea-Bissau"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Guyana",
+                            Id = new Guid("df54d654-7c8b-5381-af2e-c08cd73a6ddf"),
                             Code = "GY",
-                            SortOrder = 70
+                            Key = "country",
+                            SortOrder = 70,
+                            Value = "Guyana"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Haiti",
+                            Id = new Guid("a98298fd-a56e-5f61-854a-6f97f9b1f5bc"),
                             Code = "HT",
-                            SortOrder = 71
+                            Key = "country",
+                            SortOrder = 71,
+                            Value = "Haiti"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Honduras",
+                            Id = new Guid("f70c5c99-dafd-5b0b-9b7d-36412e027fb2"),
                             Code = "HN",
-                            SortOrder = 72
+                            Key = "country",
+                            SortOrder = 72,
+                            Value = "Honduras"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Hungary",
+                            Id = new Guid("a8369e72-9bb7-5b9b-a0c8-36fc31849432"),
                             Code = "HU",
-                            SortOrder = 73
+                            Key = "country",
+                            SortOrder = 73,
+                            Value = "Hungary"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Iceland",
+                            Id = new Guid("9914aa23-6a2a-5483-b8f9-2700eeed877e"),
                             Code = "IS",
-                            SortOrder = 74
+                            Key = "country",
+                            SortOrder = 74,
+                            Value = "Iceland"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "India",
+                            Id = new Guid("52f5657c-50cc-52e9-be04-ac63c19056f7"),
                             Code = "IN",
-                            SortOrder = 75
+                            Key = "country",
+                            SortOrder = 75,
+                            Value = "India"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Indonesia",
+                            Id = new Guid("634e6ee1-a313-50bd-bb95-8e8e2ad7fd8b"),
                             Code = "ID",
-                            SortOrder = 76
+                            Key = "country",
+                            SortOrder = 76,
+                            Value = "Indonesia"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Iran",
+                            Id = new Guid("6b077b8c-19dd-5cfe-b1e4-9feac81b1bf6"),
                             Code = "IR",
-                            SortOrder = 77
+                            Key = "country",
+                            SortOrder = 77,
+                            Value = "Iran"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Iraq",
+                            Id = new Guid("49df4f86-4aad-52f5-bb94-1773e02724db"),
                             Code = "IQ",
-                            SortOrder = 78
+                            Key = "country",
+                            SortOrder = 78,
+                            Value = "Iraq"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Ireland",
+                            Id = new Guid("9c5bafb4-df81-52d4-a773-20ee9ac7df61"),
                             Code = "IE",
-                            SortOrder = 79
+                            Key = "country",
+                            SortOrder = 79,
+                            Value = "Ireland"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Israel",
+                            Id = new Guid("59ba348c-a89c-5a32-aa57-2addd6a8b673"),
                             Code = "IL",
-                            SortOrder = 80
+                            Key = "country",
+                            SortOrder = 80,
+                            Value = "Israel"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Italy",
+                            Id = new Guid("73a12f77-22d6-5504-a1df-82a06a33d933"),
                             Code = "IT",
-                            SortOrder = 81
+                            Key = "country",
+                            SortOrder = 81,
+                            Value = "Italy"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Jamaica",
+                            Id = new Guid("1b3a1b6b-a58a-5cb2-82d2-55a35701d803"),
                             Code = "JM",
-                            SortOrder = 82
+                            Key = "country",
+                            SortOrder = 82,
+                            Value = "Jamaica"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Japan",
+                            Id = new Guid("a68e3328-0b27-5f8a-80c3-388386b1e433"),
                             Code = "JP",
-                            SortOrder = 83
+                            Key = "country",
+                            SortOrder = 83,
+                            Value = "Japan"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Jordan",
+                            Id = new Guid("170b4409-afd5-502f-83c0-59170760e412"),
                             Code = "JO",
-                            SortOrder = 84
+                            Key = "country",
+                            SortOrder = 84,
+                            Value = "Jordan"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Kazakhstan",
+                            Id = new Guid("1f97b4f2-6fca-5b73-aa85-5048a55b6f76"),
                             Code = "KZ",
-                            SortOrder = 85
+                            Key = "country",
+                            SortOrder = 85,
+                            Value = "Kazakhstan"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Kenya",
+                            Id = new Guid("e2ab88d8-ed71-532d-9d36-eaf3f1184c69"),
                             Code = "KE",
-                            SortOrder = 86
+                            Key = "country",
+                            SortOrder = 86,
+                            Value = "Kenya"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Kiribati",
+                            Id = new Guid("bae8877a-94da-5d6a-8dde-4286b4138257"),
                             Code = "KI",
-                            SortOrder = 87
+                            Key = "country",
+                            SortOrder = 87,
+                            Value = "Kiribati"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Kuwait",
+                            Id = new Guid("716d2f88-5098-5f65-80cb-688c009ad4b4"),
                             Code = "KW",
-                            SortOrder = 88
+                            Key = "country",
+                            SortOrder = 88,
+                            Value = "Kuwait"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Kyrgyzstan",
+                            Id = new Guid("9e53e531-af77-54c4-bbe9-0a679493931d"),
                             Code = "KG",
-                            SortOrder = 89
+                            Key = "country",
+                            SortOrder = 89,
+                            Value = "Kyrgyzstan"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Laos",
+                            Id = new Guid("4e6fe237-e136-5ac6-9ea9-63008cdaf9e1"),
                             Code = "LA",
-                            SortOrder = 90
+                            Key = "country",
+                            SortOrder = 90,
+                            Value = "Laos"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Latvia",
+                            Id = new Guid("6e22453b-e2ed-5853-b48d-62a0b4c5cd03"),
                             Code = "LV",
-                            SortOrder = 91
+                            Key = "country",
+                            SortOrder = 91,
+                            Value = "Latvia"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Lebanon",
+                            Id = new Guid("b7d63f23-116e-5e65-b051-2751f32e500e"),
                             Code = "LB",
-                            SortOrder = 92
+                            Key = "country",
+                            SortOrder = 92,
+                            Value = "Lebanon"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Lesotho",
+                            Id = new Guid("eea11fc7-1266-585b-a20c-a7d8be645eb2"),
                             Code = "LS",
-                            SortOrder = 93
+                            Key = "country",
+                            SortOrder = 93,
+                            Value = "Lesotho"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Liberia",
+                            Id = new Guid("4040f307-b643-58f4-b935-32ed45849051"),
                             Code = "LR",
-                            SortOrder = 94
+                            Key = "country",
+                            SortOrder = 94,
+                            Value = "Liberia"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Libya",
+                            Id = new Guid("73e210ce-6254-5e2a-9211-105a82a5849a"),
                             Code = "LY",
-                            SortOrder = 95
+                            Key = "country",
+                            SortOrder = 95,
+                            Value = "Libya"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Liechtenstein",
+                            Id = new Guid("342ea40d-0d93-56d3-897c-fd57e9903812"),
                             Code = "LI",
-                            SortOrder = 96
+                            Key = "country",
+                            SortOrder = 96,
+                            Value = "Liechtenstein"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Lithuania",
+                            Id = new Guid("5c08709e-5487-5e9a-b846-f19c2c898a42"),
                             Code = "LT",
-                            SortOrder = 97
+                            Key = "country",
+                            SortOrder = 97,
+                            Value = "Lithuania"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Luxembourg",
+                            Id = new Guid("220bdcd3-968e-58cf-8f2b-5e52f2bafb00"),
                             Code = "LU",
-                            SortOrder = 98
+                            Key = "country",
+                            SortOrder = 98,
+                            Value = "Luxembourg"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Madagascar",
+                            Id = new Guid("e13585e2-baf7-535c-9c5e-b6b07ad5f41f"),
                             Code = "MG",
-                            SortOrder = 99
+                            Key = "country",
+                            SortOrder = 99,
+                            Value = "Madagascar"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Malawi",
+                            Id = new Guid("5f3dbadd-80a8-5ad3-bbae-4cf7cc0a87f9"),
                             Code = "MW",
-                            SortOrder = 100
+                            Key = "country",
+                            SortOrder = 100,
+                            Value = "Malawi"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Malaysia",
+                            Id = new Guid("cc776d81-0743-57bc-a35d-5116aa6286a9"),
                             Code = "MY",
-                            SortOrder = 101
+                            Key = "country",
+                            SortOrder = 101,
+                            Value = "Malaysia"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Maldives",
+                            Id = new Guid("4dcc7a3c-b764-5558-8937-99e8e8e1ab91"),
                             Code = "MV",
-                            SortOrder = 102
+                            Key = "country",
+                            SortOrder = 102,
+                            Value = "Maldives"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Mali",
+                            Id = new Guid("a0113795-98ed-5a31-ad79-ff4c11a77ad6"),
                             Code = "ML",
-                            SortOrder = 103
+                            Key = "country",
+                            SortOrder = 103,
+                            Value = "Mali"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Malta",
+                            Id = new Guid("903f4b8b-7115-5749-b7fa-999eccacbd65"),
                             Code = "MT",
-                            SortOrder = 104
+                            Key = "country",
+                            SortOrder = 104,
+                            Value = "Malta"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Marshall Islands",
+                            Id = new Guid("64709ed0-8f48-54b9-83cc-93a92b8e7c54"),
                             Code = "MH",
-                            SortOrder = 105
+                            Key = "country",
+                            SortOrder = 105,
+                            Value = "Marshall Islands"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Mauritania",
+                            Id = new Guid("70d7bac9-bde4-54d0-8656-94d70ec02ee9"),
                             Code = "MR",
-                            SortOrder = 106
+                            Key = "country",
+                            SortOrder = 106,
+                            Value = "Mauritania"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Mauritius",
+                            Id = new Guid("0e7829dd-28fd-5ead-9757-daba8d47eebd"),
                             Code = "MU",
-                            SortOrder = 107
+                            Key = "country",
+                            SortOrder = 107,
+                            Value = "Mauritius"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Mexico",
+                            Id = new Guid("aa71a230-2290-591e-a5b2-b55c97b0b624"),
                             Code = "MX",
-                            SortOrder = 108
+                            Key = "country",
+                            SortOrder = 108,
+                            Value = "Mexico"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Micronesia",
+                            Id = new Guid("ca78858c-f566-59f4-8e35-b5e34f1e257f"),
                             Code = "FM",
-                            SortOrder = 109
+                            Key = "country",
+                            SortOrder = 109,
+                            Value = "Micronesia"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Moldova",
+                            Id = new Guid("d500c619-a1dc-5965-b6a7-7934c21bf72e"),
                             Code = "MD",
-                            SortOrder = 110
+                            Key = "country",
+                            SortOrder = 110,
+                            Value = "Moldova"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Monaco",
+                            Id = new Guid("5302d6a7-151b-5f16-bc4e-4b4bec50af3d"),
                             Code = "MC",
-                            SortOrder = 111
+                            Key = "country",
+                            SortOrder = 111,
+                            Value = "Monaco"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Mongolia",
+                            Id = new Guid("9fe8a14a-478a-5c1b-ac8c-8a41f6ec6755"),
                             Code = "MN",
-                            SortOrder = 112
+                            Key = "country",
+                            SortOrder = 112,
+                            Value = "Mongolia"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Montenegro",
+                            Id = new Guid("1895dcb0-2f76-55b9-be91-7708d57e0b77"),
                             Code = "ME",
-                            SortOrder = 113
+                            Key = "country",
+                            SortOrder = 113,
+                            Value = "Montenegro"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Morocco",
+                            Id = new Guid("b8c95f9c-f173-5ce5-8907-a7a03f67597b"),
                             Code = "MA",
-                            SortOrder = 114
+                            Key = "country",
+                            SortOrder = 114,
+                            Value = "Morocco"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Mozambique",
+                            Id = new Guid("56b3c5eb-fdbd-5877-8182-a655d8e38606"),
                             Code = "MZ",
-                            SortOrder = 115
+                            Key = "country",
+                            SortOrder = 115,
+                            Value = "Mozambique"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Myanmar",
+                            Id = new Guid("351aeebf-4acf-55ad-90a9-56b96afba6b8"),
                             Code = "MM",
-                            SortOrder = 116
+                            Key = "country",
+                            SortOrder = 116,
+                            Value = "Myanmar"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Namibia",
+                            Id = new Guid("4d833b0f-f78d-59c2-b06f-897bfdb951ea"),
                             Code = "NA",
-                            SortOrder = 117
+                            Key = "country",
+                            SortOrder = 117,
+                            Value = "Namibia"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Nauru",
+                            Id = new Guid("ec32c114-c56e-5d74-9245-233d879cf181"),
                             Code = "NR",
-                            SortOrder = 118
+                            Key = "country",
+                            SortOrder = 118,
+                            Value = "Nauru"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Nepal",
+                            Id = new Guid("a177c8d5-98a4-5bbc-a905-388b1f4f1a85"),
                             Code = "NP",
-                            SortOrder = 119
+                            Key = "country",
+                            SortOrder = 119,
+                            Value = "Nepal"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Netherlands",
+                            Id = new Guid("93a307ca-f100-52d9-9ce4-3ee803921077"),
                             Code = "NL",
-                            SortOrder = 120
+                            Key = "country",
+                            SortOrder = 120,
+                            Value = "Netherlands"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "New Zealand",
+                            Id = new Guid("75027d69-6175-5391-9b1b-12f7d7579d1c"),
                             Code = "NZ",
-                            SortOrder = 121
+                            Key = "country",
+                            SortOrder = 121,
+                            Value = "New Zealand"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Nicaragua",
+                            Id = new Guid("b43e1710-83db-5d22-8b4e-1d73daca02c9"),
                             Code = "NI",
-                            SortOrder = 122
+                            Key = "country",
+                            SortOrder = 122,
+                            Value = "Nicaragua"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Niger",
+                            Id = new Guid("5be45ad2-4da2-5231-9757-9c4a6890308c"),
                             Code = "NE",
-                            SortOrder = 123
+                            Key = "country",
+                            SortOrder = 123,
+                            Value = "Niger"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Nigeria",
+                            Id = new Guid("c9e3898b-7baa-5c99-8f97-47168d15b0cb"),
                             Code = "NG",
-                            SortOrder = 124
+                            Key = "country",
+                            SortOrder = 124,
+                            Value = "Nigeria"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Norway",
+                            Id = new Guid("cb9be555-c9a7-5905-a0de-73f9b307c7f4"),
                             Code = "NO",
-                            SortOrder = 125
+                            Key = "country",
+                            SortOrder = 125,
+                            Value = "Norway"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Oman",
+                            Id = new Guid("0a805022-2f32-5cd8-babf-9e85ac836054"),
                             Code = "OM",
-                            SortOrder = 126
+                            Key = "country",
+                            SortOrder = 126,
+                            Value = "Oman"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Pakistan",
+                            Id = new Guid("f703d894-3a64-5e2e-b389-1cb99de6f756"),
                             Code = "PK",
-                            SortOrder = 127
+                            Key = "country",
+                            SortOrder = 127,
+                            Value = "Pakistan"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Palau",
+                            Id = new Guid("bf805c43-c1b1-5f6e-99b5-cb034af33a35"),
                             Code = "PW",
-                            SortOrder = 128
+                            Key = "country",
+                            SortOrder = 128,
+                            Value = "Palau"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Panama",
+                            Id = new Guid("05f5cabe-06c7-5bf4-84e5-232ffea7b8a3"),
                             Code = "PA",
-                            SortOrder = 129
+                            Key = "country",
+                            SortOrder = 129,
+                            Value = "Panama"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Papua New Guinea",
+                            Id = new Guid("7ba7d01f-37d5-5b7c-9ce3-8e0800e4a8f3"),
                             Code = "PG",
-                            SortOrder = 130
+                            Key = "country",
+                            SortOrder = 130,
+                            Value = "Papua New Guinea"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Paraguay",
+                            Id = new Guid("6b5f548f-95ce-5e75-9549-55116f59d6be"),
                             Code = "PY",
-                            SortOrder = 131
+                            Key = "country",
+                            SortOrder = 131,
+                            Value = "Paraguay"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Peru",
+                            Id = new Guid("d79490c4-13f7-5694-940f-51894a7e93c5"),
                             Code = "PE",
-                            SortOrder = 132
+                            Key = "country",
+                            SortOrder = 132,
+                            Value = "Peru"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Philippines",
+                            Id = new Guid("e4a25682-cde6-5c17-883b-13110a3d61b4"),
                             Code = "PH",
-                            SortOrder = 133
+                            Key = "country",
+                            SortOrder = 133,
+                            Value = "Philippines"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Poland",
+                            Id = new Guid("f76e5e0a-3540-5e76-8996-ac5d9858913c"),
                             Code = "PL",
-                            SortOrder = 134
+                            Key = "country",
+                            SortOrder = 134,
+                            Value = "Poland"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Portugal",
+                            Id = new Guid("95e5e01e-bc7e-5946-91d4-c3c758bb3942"),
                             Code = "PT",
-                            SortOrder = 135
+                            Key = "country",
+                            SortOrder = 135,
+                            Value = "Portugal"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Qatar",
+                            Id = new Guid("657ea6b6-bd5a-5e4b-8faf-781bd5fe5d4a"),
                             Code = "QA",
-                            SortOrder = 136
+                            Key = "country",
+                            SortOrder = 136,
+                            Value = "Qatar"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Romania",
+                            Id = new Guid("7bd3cf81-05c2-5abe-8b37-6b64ad45b34e"),
                             Code = "RO",
-                            SortOrder = 137
+                            Key = "country",
+                            SortOrder = 137,
+                            Value = "Romania"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Russia",
+                            Id = new Guid("10f2f27c-10bf-5162-a659-ae6b998524af"),
                             Code = "RU",
-                            SortOrder = 138
+                            Key = "country",
+                            SortOrder = 138,
+                            Value = "Russia"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Rwanda",
+                            Id = new Guid("d6687031-14b6-5a07-88a4-aded2ed4c454"),
                             Code = "RW",
-                            SortOrder = 139
+                            Key = "country",
+                            SortOrder = 139,
+                            Value = "Rwanda"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "St. Kitts & Nevis",
+                            Id = new Guid("89c25bfe-568b-5ed2-8dd8-8188e036ab87"),
                             Code = "KN",
-                            SortOrder = 140
+                            Key = "country",
+                            SortOrder = 140,
+                            Value = "St. Kitts & Nevis"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "St. Lucia",
+                            Id = new Guid("664317a1-9d17-5908-a9b0-223de6a79542"),
                             Code = "LC",
-                            SortOrder = 141
+                            Key = "country",
+                            SortOrder = 141,
+                            Value = "St. Lucia"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "St. Vincent & Grenadines",
+                            Id = new Guid("5d6cc32c-4594-51c2-8b0f-bc20d6d3adf9"),
                             Code = "VC",
-                            SortOrder = 142
+                            Key = "country",
+                            SortOrder = 142,
+                            Value = "St. Vincent & Grenadines"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Samoa",
+                            Id = new Guid("8bdc876e-7bd5-5af2-928a-abd4eed57b74"),
                             Code = "WS",
-                            SortOrder = 143
+                            Key = "country",
+                            SortOrder = 143,
+                            Value = "Samoa"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "San Marino",
+                            Id = new Guid("7dc8d3b0-9fe7-5d20-a688-53a61dab5975"),
                             Code = "SM",
-                            SortOrder = 144
+                            Key = "country",
+                            SortOrder = 144,
+                            Value = "San Marino"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "São Tomé & Príncipe",
+                            Id = new Guid("61073c6b-016a-5f43-aa63-3486dce4b2ad"),
                             Code = "ST",
-                            SortOrder = 145
+                            Key = "country",
+                            SortOrder = 145,
+                            Value = "São Tomé & Príncipe"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Saudi Arabia",
+                            Id = new Guid("04e5352e-b451-5079-bf04-728feb9f11b0"),
                             Code = "SA",
-                            SortOrder = 146
+                            Key = "country",
+                            SortOrder = 146,
+                            Value = "Saudi Arabia"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Senegal",
+                            Id = new Guid("d8227fb0-af5e-5bf5-beba-0f184ae7d980"),
                             Code = "SN",
-                            SortOrder = 147
+                            Key = "country",
+                            SortOrder = 147,
+                            Value = "Senegal"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Serbia",
+                            Id = new Guid("bacd00d0-8449-5ae7-89e2-902a7f87494f"),
                             Code = "RS",
-                            SortOrder = 148
+                            Key = "country",
+                            SortOrder = 148,
+                            Value = "Serbia"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Seychelles",
+                            Id = new Guid("7bb52d7f-7c4b-56ed-8193-e9adde418bbe"),
                             Code = "SC",
-                            SortOrder = 149
+                            Key = "country",
+                            SortOrder = 149,
+                            Value = "Seychelles"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Sierra Leone",
+                            Id = new Guid("6461d841-af95-5253-995c-9f70512ef268"),
                             Code = "SL",
-                            SortOrder = 150
+                            Key = "country",
+                            SortOrder = 150,
+                            Value = "Sierra Leone"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Singapore",
+                            Id = new Guid("d82ac924-ef28-5095-994b-7b104926e818"),
                             Code = "SG",
-                            SortOrder = 151
+                            Key = "country",
+                            SortOrder = 151,
+                            Value = "Singapore"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Slovakia",
+                            Id = new Guid("841e1fb1-2451-5721-a03b-fac05155ae43"),
                             Code = "SK",
-                            SortOrder = 152
+                            Key = "country",
+                            SortOrder = 152,
+                            Value = "Slovakia"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Slovenia",
+                            Id = new Guid("93613e0a-10f7-5031-b903-1ab30aea6cc8"),
                             Code = "SI",
-                            SortOrder = 153
+                            Key = "country",
+                            SortOrder = 153,
+                            Value = "Slovenia"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Solomon Islands",
+                            Id = new Guid("fd012e02-7f12-552c-83cf-0ca38d04f4f4"),
                             Code = "SB",
-                            SortOrder = 154
+                            Key = "country",
+                            SortOrder = 154,
+                            Value = "Solomon Islands"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Somalia",
+                            Id = new Guid("321f76d1-38e8-5874-8447-9464eac29c06"),
                             Code = "SO",
-                            SortOrder = 155
+                            Key = "country",
+                            SortOrder = 155,
+                            Value = "Somalia"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "South Africa",
+                            Id = new Guid("d367c318-19ed-59b1-b901-1d54eb985d14"),
                             Code = "ZA",
-                            SortOrder = 156
+                            Key = "country",
+                            SortOrder = 156,
+                            Value = "South Africa"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "South Sudan",
+                            Id = new Guid("24cda084-55af-5467-b3e9-79f2337b12df"),
                             Code = "SS",
-                            SortOrder = 157
+                            Key = "country",
+                            SortOrder = 157,
+                            Value = "South Sudan"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Spain",
+                            Id = new Guid("9bd94cd2-74d2-562f-b600-e03d9ee8de7d"),
                             Code = "ES",
-                            SortOrder = 158
+                            Key = "country",
+                            SortOrder = 158,
+                            Value = "Spain"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Sri Lanka",
+                            Id = new Guid("40c6a8fc-446a-5cff-8f46-5734d46fa21d"),
                             Code = "LK",
-                            SortOrder = 159
+                            Key = "country",
+                            SortOrder = 159,
+                            Value = "Sri Lanka"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Sudan",
+                            Id = new Guid("fa53b05e-7f91-556e-b65a-079215ad46a3"),
                             Code = "SD",
-                            SortOrder = 160
+                            Key = "country",
+                            SortOrder = 160,
+                            Value = "Sudan"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Suriname",
+                            Id = new Guid("8150aadb-afdb-54a8-a24b-41bcd257564e"),
                             Code = "SR",
-                            SortOrder = 161
+                            Key = "country",
+                            SortOrder = 161,
+                            Value = "Suriname"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Sweden",
+                            Id = new Guid("c31bcb33-e576-5b49-aa2d-6ea95e6a4bb4"),
                             Code = "SE",
-                            SortOrder = 162
+                            Key = "country",
+                            SortOrder = 162,
+                            Value = "Sweden"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Switzerland",
+                            Id = new Guid("dacd87c0-10de-5b6a-bd14-36306a7b2316"),
                             Code = "CH",
-                            SortOrder = 163
+                            Key = "country",
+                            SortOrder = 163,
+                            Value = "Switzerland"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Syria",
+                            Id = new Guid("da4a8d46-1df1-57b1-85ff-959ddf6f1075"),
                             Code = "SY",
-                            SortOrder = 164
+                            Key = "country",
+                            SortOrder = 164,
+                            Value = "Syria"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Taiwan",
+                            Id = new Guid("301b2681-c323-5ec6-b5df-c934a2a9d9ab"),
                             Code = "TW",
-                            SortOrder = 165
+                            Key = "country",
+                            SortOrder = 165,
+                            Value = "Taiwan"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Tajikistan",
+                            Id = new Guid("39ccce05-2d26-51f9-9491-5d2bb1542608"),
                             Code = "TJ",
-                            SortOrder = 166
+                            Key = "country",
+                            SortOrder = 166,
+                            Value = "Tajikistan"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Tanzania",
+                            Id = new Guid("bff9a79e-4fa2-5e78-b1f0-9b4cc964ccd8"),
                             Code = "TZ",
-                            SortOrder = 167
+                            Key = "country",
+                            SortOrder = 167,
+                            Value = "Tanzania"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Thailand",
+                            Id = new Guid("0de9654b-d2c7-525c-b023-1faa504f722d"),
                             Code = "TH",
-                            SortOrder = 168
+                            Key = "country",
+                            SortOrder = 168,
+                            Value = "Thailand"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Timor-Leste",
+                            Id = new Guid("da7d19eb-d462-55cc-bd0d-79da15758943"),
                             Code = "TL",
-                            SortOrder = 169
+                            Key = "country",
+                            SortOrder = 169,
+                            Value = "Timor-Leste"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Togo",
+                            Id = new Guid("861c4c12-25d1-5828-bcdc-28f73c54fe6d"),
                             Code = "TG",
-                            SortOrder = 170
+                            Key = "country",
+                            SortOrder = 170,
+                            Value = "Togo"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Tonga",
+                            Id = new Guid("289484cd-e843-5841-8a9b-67d9f216533d"),
                             Code = "TO",
-                            SortOrder = 171
+                            Key = "country",
+                            SortOrder = 171,
+                            Value = "Tonga"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Trinidad & Tobago",
+                            Id = new Guid("8df0335d-6a7e-57fa-8d68-98dcf01c9acb"),
                             Code = "TT",
-                            SortOrder = 172
+                            Key = "country",
+                            SortOrder = 172,
+                            Value = "Trinidad & Tobago"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Tunisia",
+                            Id = new Guid("3e1dabe2-36fe-5115-bffa-c751e1665eb9"),
                             Code = "TN",
-                            SortOrder = 173
+                            Key = "country",
+                            SortOrder = 173,
+                            Value = "Tunisia"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Turkey",
+                            Id = new Guid("c16a7ee4-9345-5f10-9064-0ef2f5564470"),
                             Code = "TR",
-                            SortOrder = 174
+                            Key = "country",
+                            SortOrder = 174,
+                            Value = "Turkey"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Turkmenistan",
+                            Id = new Guid("80b0c859-1fa8-5f03-bed5-b52e41d2ab17"),
                             Code = "TM",
-                            SortOrder = 175
+                            Key = "country",
+                            SortOrder = 175,
+                            Value = "Turkmenistan"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Tuvalu",
+                            Id = new Guid("6629cf59-4867-5aad-8220-682fa511e416"),
                             Code = "TV",
-                            SortOrder = 176
+                            Key = "country",
+                            SortOrder = 176,
+                            Value = "Tuvalu"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Uganda",
+                            Id = new Guid("05a2ff3b-0a3c-5ff9-ae6a-34cbf4aa1fdb"),
                             Code = "UG",
-                            SortOrder = 177
+                            Key = "country",
+                            SortOrder = 177,
+                            Value = "Uganda"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Ukraine",
+                            Id = new Guid("db05514b-0bb3-596d-a4fb-23eca62825af"),
                             Code = "UA",
-                            SortOrder = 178
+                            Key = "country",
+                            SortOrder = 178,
+                            Value = "Ukraine"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "United Arab Emirates",
+                            Id = new Guid("9f308f8c-1464-5a39-aef7-09c99c9df57f"),
                             Code = "AE",
-                            SortOrder = 179
+                            Key = "country",
+                            SortOrder = 179,
+                            Value = "United Arab Emirates"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "United Kingdom",
+                            Id = new Guid("db779486-71bb-5c12-a08a-fe9b68de8c8f"),
                             Code = "GB",
-                            SortOrder = 180
+                            Key = "country",
+                            SortOrder = 180,
+                            Value = "United Kingdom"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "United States",
+                            Id = new Guid("488d78fb-78e5-5fdd-b06e-abafdfe310d9"),
                             Code = "US",
-                            SortOrder = 181
+                            Key = "country",
+                            SortOrder = 181,
+                            Value = "United States"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Uruguay",
+                            Id = new Guid("c42e6328-6c36-5c23-b6b1-233ebb83b3ea"),
                             Code = "UY",
-                            SortOrder = 182
+                            Key = "country",
+                            SortOrder = 182,
+                            Value = "Uruguay"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Uzbekistan",
+                            Id = new Guid("4bddade3-3ea1-5a25-8eb6-13e8d28ea947"),
                             Code = "UZ",
-                            SortOrder = 183
+                            Key = "country",
+                            SortOrder = 183,
+                            Value = "Uzbekistan"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Vanuatu",
+                            Id = new Guid("4c116c95-bdd3-575e-a46d-570651456d60"),
                             Code = "VU",
-                            SortOrder = 184
+                            Key = "country",
+                            SortOrder = 184,
+                            Value = "Vanuatu"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Venezuela",
+                            Id = new Guid("0297bb89-2d60-5b3c-92a4-b7d4b1f3614c"),
                             Code = "VE",
-                            SortOrder = 185
+                            Key = "country",
+                            SortOrder = 185,
+                            Value = "Venezuela"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Vietnam",
+                            Id = new Guid("84949394-ca92-5e93-a6ef-34c0aa7127d9"),
                             Code = "VN",
-                            SortOrder = 186
+                            Key = "country",
+                            SortOrder = 186,
+                            Value = "Vietnam"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Yemen",
+                            Id = new Guid("18c163de-0ce2-5286-9cfe-854716868fd4"),
                             Code = "YE",
-                            SortOrder = 187
+                            Key = "country",
+                            SortOrder = 187,
+                            Value = "Yemen"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Zambia",
+                            Id = new Guid("a25cff38-c41e-556c-8a84-d6a5b299a2f8"),
                             Code = "ZM",
-                            SortOrder = 188
+                            Key = "country",
+                            SortOrder = 188,
+                            Value = "Zambia"
                         },
                         new
                         {
-                            Key = "country",
-                            Value = "Zimbabwe",
+                            Id = new Guid("5b04a841-c0d0-57e5-8c1e-420a1b090a01"),
                             Code = "ZW",
-                            SortOrder = 189
+                            Key = "country",
+                            SortOrder = 189,
+                            Value = "Zimbabwe"
                         });
                 });
 
