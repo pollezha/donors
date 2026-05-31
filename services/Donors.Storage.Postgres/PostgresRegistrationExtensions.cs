@@ -27,6 +27,9 @@ public static class PostgresRegistrationExtensions
     {
         var conn = cfg.GetConnectionString("Donors")
             ?? throw new InvalidOperationException("ConnectionStrings:Donors is required for Postgres storage.");
+        // Cards and Photos run as separate processes; each calls only one of
+        // AddPostgresDonorStorage / AddPostgresPhotoStorage. If both were ever registered in
+        // the same host, the second AddDbContext call would silently overwrite the first's options.
         services.AddDbContext<DonorsDbContext>(o => o.UseNpgsql(conn));
 
         var blobProvider = cfg["Storage:Blob:Provider"] ?? "Local";
