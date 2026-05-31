@@ -20,7 +20,7 @@ public sealed class DonorsDbContext : DbContext
         donor.HasKey(d => d.Id);
         donor.Property(d => d.Id).HasMaxLength(64);
         donor.Property(d => d.Name).IsRequired();
-        // Tags and PhotoIds map to Postgres text[] automatically via Npgsql.
+        // Tags maps to a Postgres text[] automatically via Npgsql.
         donor.Property(d => d.DonorType).HasConversion<int>();
         donor.HasIndex(d => d.DonorType);
         donor.HasIndex(d => d.UpdatedAt);

@@ -32,7 +32,7 @@ public class PostgresDonorRepositoryTests
         var created = await NewRepo().CreateAsync(new Donor
         {
             Name = "NIKITA", DonorType = DonorType.Sperm, Age = 24,
-            Tags = new[] { "tall" }, PhotoIds = new[] { "p1" },
+            Tags = new[] { "tall" },
         });
 
         created.Id.Should().NotBeNullOrEmpty();
@@ -43,7 +43,45 @@ public class PostgresDonorRepositoryTests
         fetched!.Name.Should().Be("NIKITA");
         fetched.Age.Should().Be(24);
         fetched.Tags.Should().Equal("tall");
-        fetched.PhotoIds.Should().Equal("p1");
+        // No photos in the store, so the derived Main photo id is null.
+        fetched.MainPhotoId.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task GetByIdAsync_derives_MainPhotoId_from_photos_table()
+    {
+        var created = await NewRepo().CreateAsync(new Donor { Name = "NIKITA", DonorType = DonorType.Sperm });
+
+        // Seed photos directly: a Gallery photo and two Main photos with differing OrderIndex.
+        var ctx = CreateContext();
+        ctx.Photos.AddRange(
+            new PhotoRow { Id = "g1", DonorId = created.Id, Category = PhotoCategory.Gallery, OrderIndex = 0 },
+            new PhotoRow { Id = "m2", DonorId = created.Id, Category = PhotoCategory.Main, OrderIndex = 5 },
+            new PhotoRow { Id = "m1", DonorId = created.Id, Category = PhotoCategory.Main, OrderIndex = 1 });
+        await ctx.SaveChangesAsync();
+
+        var fetched = await NewRepo().GetByIdAsync(created.Id);
+        // Lowest OrderIndex Main photo wins.
+        fetched!.MainPhotoId.Should().Be("m1");
+    }
+
+    [Fact]
+    public async Task ListAsync_derives_MainPhotoId_per_donor()
+    {
+        var repo = NewRepo();
+        var a = await repo.CreateAsync(new Donor { Name = "A", DonorType = DonorType.Sperm });
+        var b = await repo.CreateAsync(new Donor { Name = "B", DonorType = DonorType.Sperm });
+
+        var ctx = CreateContext();
+        ctx.Photos.AddRange(
+            new PhotoRow { Id = "a-main", DonorId = a.Id, Category = PhotoCategory.Main, OrderIndex = 0 },
+            new PhotoRow { Id = "b-gallery", DonorId = b.Id, Category = PhotoCategory.Gallery, OrderIndex = 0 });
+        await ctx.SaveChangesAsync();
+
+        var page = await NewRepo().ListAsync(new DonorFilter(), DonorSort.Default, new PageRequest(1, 10));
+        page.Items.Single(d => d.Id == a.Id).MainPhotoId.Should().Be("a-main");
+        // B has only a Gallery photo, so no Main photo is derived.
+        page.Items.Single(d => d.Id == b.Id).MainPhotoId.Should().BeNull();
     }
 
     [Fact]

@@ -14,7 +14,6 @@ public class PostgresDonorMapperTests
         {
             Id = "abc", ExternalId = 140, Name = "NIKITA", DonorType = DonorType.Sperm,
             Age = 24, Eyes = "Green", Tags = new() { "athletic", "tall" },
-            PhotoIds = new() { "p1", "p2" },
             CreatedAt = new DateTime(2026, 5, 28, 0, 0, 0, DateTimeKind.Utc),
             UpdatedAt = new DateTime(2026, 5, 29, 0, 0, 0, DateTimeKind.Utc),
         };
@@ -28,7 +27,7 @@ public class PostgresDonorMapperTests
         d.Age.Should().Be(24);
         d.Eyes.Should().Be("Green");
         d.Tags.Should().Equal("athletic", "tall");
-        d.PhotoIds.Should().Equal("p1", "p2");
+        d.MainPhotoId.Should().BeNull();
         d.CreatedAt.Should().Be(new DateTime(2026, 5, 28, 0, 0, 0, DateTimeKind.Utc));
         d.UpdatedAt.Should().Be(new DateTime(2026, 5, 29, 0, 0, 0, DateTimeKind.Utc));
     }
@@ -39,7 +38,7 @@ public class PostgresDonorMapperTests
         var d = new Donor
         {
             Id = "abc", Name = "X", DonorType = DonorType.Egg,
-            Tags = new[] { "a", "b" }, PhotoIds = new[] { "p1" }, Age = 30,
+            Tags = new[] { "a", "b" }, Age = 30,
         };
 
         var row = PostgresDonorMapper.ToRow(d);
@@ -49,6 +48,5 @@ public class PostgresDonorMapperTests
         row.DonorType.Should().Be(DonorType.Egg);
         row.Age.Should().Be(30);
         row.Tags.Should().Equal("a", "b");
-        row.PhotoIds.Should().Equal("p1");
     }
 }

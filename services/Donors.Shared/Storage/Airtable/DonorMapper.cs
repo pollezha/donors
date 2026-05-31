@@ -57,7 +57,6 @@ public static class DonorMapper
             Notes = Str("Notes"),
             OwnerNotes = Str("OwnerNotes"),
             VideoUrl = Str("VideoUrl"),
-            PhotoIds = StrArr("PhotoIds"),
             CreatedAt = created,
             UpdatedAt = Str("UpdatedAt") is { } u && DateTime.TryParse(u, out var ud) ? ud.ToUniversalTime() : created,
         };
@@ -96,7 +95,6 @@ public static class DonorMapper
         Put("OwnerNotes", d.OwnerNotes);
         Put("VideoUrl", d.VideoUrl);
         if (d.Tags.Count > 0) dict["Tags"] = d.Tags.ToArray();
-        if (d.PhotoIds.Count > 0) dict["PhotoIds"] = d.PhotoIds.ToArray();
         return dict;
     }
 }

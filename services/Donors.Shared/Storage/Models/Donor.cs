@@ -27,7 +27,9 @@ public sealed record Donor
     public string? Notes { get; init; }
     public string? OwnerNotes { get; init; }
     public string? VideoUrl { get; init; }
-    public IReadOnlyList<string> PhotoIds { get; init; } = Array.Empty<string>();
+    /// <summary>Id of the Main-category photo for this donor. Not stored on the donor row —
+    /// it is derived at read time from the photos table (lowest OrderIndex with Category=Main).</summary>
+    public string? MainPhotoId { get; init; }
     public DateTime CreatedAt { get; init; }
     public DateTime UpdatedAt { get; init; }
 }

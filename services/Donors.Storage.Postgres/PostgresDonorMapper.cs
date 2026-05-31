@@ -31,7 +31,8 @@ public static class PostgresDonorMapper
         Notes = r.Notes,
         OwnerNotes = r.OwnerNotes,
         VideoUrl = r.VideoUrl,
-        PhotoIds = r.PhotoIds.ToArray(),
+        // MainPhotoId is enriched from the photos table by the repository on read.
+        MainPhotoId = null,
         CreatedAt = r.CreatedAt,
         UpdatedAt = r.UpdatedAt,
     };
@@ -63,7 +64,6 @@ public static class PostgresDonorMapper
         Notes = d.Notes,
         OwnerNotes = d.OwnerNotes,
         VideoUrl = d.VideoUrl,
-        PhotoIds = d.PhotoIds.ToList(),
         CreatedAt = d.CreatedAt,
         UpdatedAt = d.UpdatedAt,
     };

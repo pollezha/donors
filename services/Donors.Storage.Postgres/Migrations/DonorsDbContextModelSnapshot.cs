@@ -1898,10 +1898,6 @@ namespace Donors.Storage.Postgres.Migrations
                     b.Property<string>("Passport")
                         .HasColumnType("text");
 
-                    b.Property<List<string>>("PhotoIds")
-                        .IsRequired()
-                        .HasColumnType("text[]");
-
                     b.Property<string>("Price")
                         .HasColumnType("text");
 

@@ -10,8 +10,7 @@ public record CreateCardRequest(
     string? MoreInformation = null, string? Analysis = null, string? AMH = null,
     string? Eggs = null, IReadOnlyList<string>? Tags = null, string? Price = null,
     string? Source = null, string? Contacts = null, string? Notes = null,
-    string? OwnerNotes = null, string? VideoUrl = null,
-    IReadOnlyList<string>? PhotoIds = null)
+    string? OwnerNotes = null, string? VideoUrl = null)
 {
     public Donor ToDomain() => new()
     {
@@ -22,6 +21,5 @@ public record CreateCardRequest(
         Tags = Tags ?? Array.Empty<string>(),
         Price = Price, Source = Source, Contacts = Contacts, Notes = Notes,
         OwnerNotes = OwnerNotes, VideoUrl = VideoUrl,
-        PhotoIds = PhotoIds ?? Array.Empty<string>(),
     };
 }

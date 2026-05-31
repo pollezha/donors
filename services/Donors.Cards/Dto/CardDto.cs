@@ -9,7 +9,7 @@ public sealed record CardDto(
     string? MoreInformation, string? Analysis, string? AMH, string? Eggs,
     IReadOnlyList<string> Tags, string? Price, string? Source, string? Contacts,
     string? Notes, string? OwnerNotes, string? VideoUrl,
-    IReadOnlyList<string> PhotoIds, DateTime CreatedAt, DateTime UpdatedAt)
+    string? MainPhotoId, DateTime CreatedAt, DateTime UpdatedAt)
 {
     public static CardDto FromDomain(Donor d) => new(
         d.Id, d.ExternalId, d.Name, d.DonorType,
@@ -18,5 +18,5 @@ public sealed record CardDto(
         d.MoreInformation, d.Analysis, d.AMH, d.Eggs,
         d.Tags, d.Price, d.Source, d.Contacts,
         d.Notes, d.OwnerNotes, d.VideoUrl,
-        d.PhotoIds, d.CreatedAt, d.UpdatedAt);
+        d.MainPhotoId, d.CreatedAt, d.UpdatedAt);
 }

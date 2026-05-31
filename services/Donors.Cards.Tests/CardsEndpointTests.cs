@@ -105,14 +105,14 @@ public class CardsEndpointTests : IClassFixture<CardsTestFixture>
             name = "NewName",
             donorType = "Sperm",
             age = 42,
-            photoIds = new[] { "recPhoto1", "recPhoto2" },
         });
 
         resp.StatusCode.Should().Be(System.Net.HttpStatusCode.OK);
         var dto = await resp.Content.ReadFromJsonAsync<CardDto>();
         dto!.Name.Should().Be("NewName");
         dto.Age.Should().Be(42);
-        dto.PhotoIds.Should().BeEquivalentTo(new[] { "recPhoto1", "recPhoto2" });
+        // MainPhotoId is derived from the photos table; the in-memory repo has none.
+        dto.MainPhotoId.Should().BeNull();
     }
 
     [Fact]
