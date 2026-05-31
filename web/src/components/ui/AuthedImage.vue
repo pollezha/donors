@@ -24,7 +24,7 @@ async function load(src: string) {
   revoke();
   if (!src) return;
   try {
-    const r = await api.get<Blob>(src, { responseType: "blob" });
+    const r = await api.get<Blob>(src, { responseType: "blob", baseURL: "" });
     objectUrl.value = URL.createObjectURL(r.data);
   } catch {
     // leave objectUrl null — show placeholder div

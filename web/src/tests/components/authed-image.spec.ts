@@ -23,7 +23,7 @@ describe("AuthedImage", () => {
     mock.restore();
   });
 
-  it("calls api.get with responseType blob and renders an img", async () => {
+  it("calls api.get with responseType blob and baseURL empty, renders an img", async () => {
     const fakeBlob = new Blob(["img-bytes"], { type: "image/png" });
     mock.onGet("/api/photos/abc/content").reply(200, fakeBlob);
 
@@ -40,6 +40,8 @@ describe("AuthedImage", () => {
     expect(req).toBeDefined();
     expect(req.url).toBe("/api/photos/abc/content");
     expect(req.responseType).toBe("blob");
+    // baseURL must be "" so the path is used as-is (avoids double /api prefix)
+    expect(req.baseURL).toBe("");
 
     // URL.createObjectURL should have been called with the blob response
     expect(createObjectURL).toHaveBeenCalledWith(fakeBlob);
