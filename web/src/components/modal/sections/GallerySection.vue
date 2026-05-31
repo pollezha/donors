@@ -1,18 +1,24 @@
 <template>
-  <section class="border-b border-neutral-200 py-4" v-if="gallery.length > 0 || editing">
+  <section class="border-b border-neutral-200 py-4" v-if="items.length > 0 || editing">
     <h3 class="font-semibold mb-2">{{ t("modal.section.gallery") }}</h3>
-    <PhotoGallery :photos="gallery" />
-    <PhotoUpload v-if="editing" :donor-id="donor.id || 'new'" category="Gallery" :order-index="gallery.length" class="mt-3" @uploaded="$emit('uploaded', $event)" />
+    <PhotoGallery
+      :items="items"
+      :editing="editing"
+      @add="(file) => $emit('add-photo', { category: 'Gallery', file })"
+      @remove="(key) => $emit('remove-photo', key)"
+    />
   </section>
 </template>
 <script setup lang="ts">
-import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import type { CardDto, PhotoDto } from "@/api/types";
+import type { CardDto, PhotoCategory } from "@/api/types";
+import type { NormalizedItem } from "@/components/modal/DonorModal.vue";
 import PhotoGallery from "@/components/photo/PhotoGallery.vue";
-import PhotoUpload from "@/components/photo/PhotoUpload.vue";
-const props = defineProps<{ donor: CardDto; editing: boolean; photos: PhotoDto[] }>();
-defineEmits<{ uploaded: [p: PhotoDto] }>();
+
+defineProps<{ donor: CardDto; editing: boolean; items: NormalizedItem[] }>();
+defineEmits<{
+  "add-photo": [{ category: PhotoCategory; file: File }];
+  "remove-photo": [key: string];
+}>();
 const { t } = useI18n();
-const gallery = computed(() => props.photos.filter(p => p.category === "Gallery"));
 </script>
