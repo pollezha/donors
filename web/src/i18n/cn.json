@@ -1,5 +1,5 @@
 {
-  "app": { "title": "捐献者", "logout": "退出登录" },
+  "app": { "title": "捐献者", "logout": "退出登录", "author": "作者" },
   "confirm": {
     "cancel": "取消",
     "logoutTitle": "退出登录？", "logoutMessage": "您需要重新登录。", "logoutConfirm": "退出登录",

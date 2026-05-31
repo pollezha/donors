@@ -1,5 +1,5 @@
 {
-  "app": { "title": "ผู้บริจาค", "logout": "ออกจากระบบ" },
+  "app": { "title": "ผู้บริจาค", "logout": "ออกจากระบบ", "author": "ผู้พัฒนา" },
   "confirm": {
     "cancel": "ยกเลิก",
     "logoutTitle": "ออกจากระบบ?", "logoutMessage": "คุณจะต้องเข้าสู่ระบบอีกครั้ง", "logoutConfirm": "ออกจากระบบ",

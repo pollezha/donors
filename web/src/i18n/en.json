@@ -1,5 +1,5 @@
 {
-  "app": { "title": "Donors", "logout": "Log out" },
+  "app": { "title": "Donors", "logout": "Log out", "author": "Author" },
   "confirm": {
     "cancel": "Cancel",
     "logoutTitle": "Log out?", "logoutMessage": "You'll need to sign in again.", "logoutConfirm": "Log out",
