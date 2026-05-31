@@ -53,6 +53,11 @@
 - `.env.local` должен содержать `Jwt__SigningKey` (≥32 байт) и для auth — `Admin__Login`/`Admin__PasswordHash`.
 - **`POSTGRES_PASSWORD`** — пароль Postgres. Docker Compose подставляет `${POSTGRES_PASSWORD}` в `docker-compose.yml` из переменных окружения оболочки или файла `.env` в корне репо (это стандартный механизм интерполяции Compose; **не** из `.env.local`, который передаётся только внутрь контейнеров через `env_file`). Задай перед запуском: экспортируй переменную (`export POSTGRES_PASSWORD=...` / `$env:POSTGRES_PASSWORD=...`) или создай файл `.env` в корне репо (он в `.gitignore`) со строкой `POSTGRES_PASSWORD=<пароль>`. Без этой переменной `docker compose up` упадёт с понятной ошибкой.
 
+**Строка подключения к Postgres (dev vs prod):**
+- Для локальной разработки скопируй `appsettings.Development.json.example` → `appsettings.Development.json` в нужном проекте и впиши пароль (файл в `.gitignore`, в репозиторий не попадает).
+- В проде строка подключения берётся из переменной окружения `ConnectionStrings__Donors` (её задаёт docker-compose).
+- `appsettings.Development.json` есть в `Donors.Storage.Postgres` (для `dotnet ef`), `Donors.Cards`, `Donors.Photos`.
+
 **Переключатели:**
 - `Storage:Provider` = `Postgres` (дефолт) | `Airtable` (нужны `Airtable__ApiKey`/`BaseId`/`PhotoFieldId` в `.env.local`).
 - `Storage:Blob:Provider` = `Local` (дефолт, папка `Storage:Blob:LocalPath`) | `S3` (пока не реализован — готовый шов).

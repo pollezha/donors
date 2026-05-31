@@ -1,0 +1,5 @@
+{
+  "ConnectionStrings": {
+    "Donors": "Host=localhost;Port=5432;Database=donors;Username=donors;Password=CHANGE_ME"
+  }
+}

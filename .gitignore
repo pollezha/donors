@@ -21,6 +21,10 @@ dist/
 .env.local
 *.env.local
 
+# Local dev settings (contain dev DB credentials); use the .example as a template
+appsettings.Development.json
+**/appsettings.Development.json
+
 # Local compose overrides
 docker-compose.override.yml
 
