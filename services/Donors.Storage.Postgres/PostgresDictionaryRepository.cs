@@ -13,17 +13,22 @@ public sealed class PostgresDictionaryRepository : IDictionaryRepository
     {
         var rows = await _db.DictionaryEntries
             .AsNoTracking()
-            .OrderBy(r => r.Key)
-            .ThenBy(r => r.SortOrder)
+            .Join(
+                _db.Dictionaries.AsNoTracking(),
+                e => e.DictionaryId,
+                g => g.Id,
+                (e, g) => new { Entry = e, GroupKey = g.Key })
+            .OrderBy(x => x.GroupKey)
+            .ThenBy(x => x.Entry.SortOrder)
             .ToListAsync(ct);
 
-        return rows.Select(r => new DictionaryEntry
+        return rows.Select(x => new DictionaryEntry
         {
-            Id = r.Id,
-            Key = r.Key,
-            Value = r.Value,
-            Code = r.Code,
-            SortOrder = r.SortOrder,
+            Id = x.Entry.Id,
+            Key = x.GroupKey,
+            Value = x.Entry.Value,
+            Code = x.Entry.Code,
+            SortOrder = x.Entry.SortOrder,
         }).ToList();
     }
 }

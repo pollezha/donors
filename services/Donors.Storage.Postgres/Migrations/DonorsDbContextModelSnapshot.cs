@@ -23,6 +23,56 @@ namespace Donors.Storage.Postgres.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Donors.Storage.Postgres.DictionaryGroupRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Key")
+                        .IsUnique();
+
+                    b.ToTable("dictionaries", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("a3cdf181-df3f-5c5c-b535-cd82a1b117df"),
+                            Key = "eyes",
+                            Title = "Eye color"
+                        },
+                        new
+                        {
+                            Id = new Guid("3111da91-68aa-57fd-a1c9-9c85d5a13c86"),
+                            Key = "hair",
+                            Title = "Hair color"
+                        },
+                        new
+                        {
+                            Id = new Guid("699baa22-b45e-5f42-8ca6-557bf9b2c501"),
+                            Key = "blood",
+                            Title = "Blood type"
+                        },
+                        new
+                        {
+                            Id = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
+                            Key = "country",
+                            Title = "Country"
+                        });
+                });
+
             modelBuilder.Entity("Donors.Storage.Postgres.DictionaryRow", b =>
                 {
                     b.Property<Guid>("Id")
@@ -34,10 +84,8 @@ namespace Donors.Storage.Postgres.Migrations
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)");
 
-                    b.Property<string>("Key")
-                        .IsRequired()
-                        .HasMaxLength(32)
-                        .HasColumnType("character varying(32)");
+                    b.Property<Guid>("DictionaryId")
+                        .HasColumnType("uuid");
 
                     b.Property<int>("SortOrder")
                         .HasColumnType("integer");
@@ -49,10 +97,10 @@ namespace Donors.Storage.Postgres.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Key", "Code")
+                    b.HasIndex("DictionaryId", "Code")
                         .IsUnique();
 
-                    b.HasIndex("Key", "Value")
+                    b.HasIndex("DictionaryId", "Value")
                         .IsUnique();
 
                     b.ToTable("dictionary_entries", (string)null);
@@ -62,7 +110,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("49ee1dba-703a-5dd1-a5f0-35d2502ed1bf"),
                             Code = "amber",
-                            Key = "eyes",
+                            DictionaryId = new Guid("a3cdf181-df3f-5c5c-b535-cd82a1b117df"),
                             SortOrder = 0,
                             Value = "Amber"
                         },
@@ -70,7 +118,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("79614420-7641-592e-bdaf-1cd1873ef4cf"),
                             Code = "blue",
-                            Key = "eyes",
+                            DictionaryId = new Guid("a3cdf181-df3f-5c5c-b535-cd82a1b117df"),
                             SortOrder = 1,
                             Value = "Blue"
                         },
@@ -78,7 +126,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("d506d1db-eb0c-57d0-96f8-bec8536ef239"),
                             Code = "brown",
-                            Key = "eyes",
+                            DictionaryId = new Guid("a3cdf181-df3f-5c5c-b535-cd82a1b117df"),
                             SortOrder = 2,
                             Value = "Brown"
                         },
@@ -86,7 +134,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("b3d12789-8f2b-5640-b7be-8e67c22ddf6d"),
                             Code = "green",
-                            Key = "eyes",
+                            DictionaryId = new Guid("a3cdf181-df3f-5c5c-b535-cd82a1b117df"),
                             SortOrder = 3,
                             Value = "Green"
                         },
@@ -94,7 +142,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("b0e67381-a893-5ad0-a276-4464a0034b6e"),
                             Code = "grey",
-                            Key = "eyes",
+                            DictionaryId = new Guid("a3cdf181-df3f-5c5c-b535-cd82a1b117df"),
                             SortOrder = 4,
                             Value = "Grey"
                         },
@@ -102,7 +150,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("683f56b0-0f32-5782-878d-71fe308d404d"),
                             Code = "hazel",
-                            Key = "eyes",
+                            DictionaryId = new Guid("a3cdf181-df3f-5c5c-b535-cd82a1b117df"),
                             SortOrder = 5,
                             Value = "Hazel"
                         },
@@ -110,7 +158,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("e5d9c1d8-2ffa-5b70-885c-5024eed36659"),
                             Code = "black",
-                            Key = "eyes",
+                            DictionaryId = new Guid("a3cdf181-df3f-5c5c-b535-cd82a1b117df"),
                             SortOrder = 6,
                             Value = "Black"
                         },
@@ -118,7 +166,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("b7197d82-9020-5a89-8b7d-c741e5deab02"),
                             Code = "black",
-                            Key = "hair",
+                            DictionaryId = new Guid("3111da91-68aa-57fd-a1c9-9c85d5a13c86"),
                             SortOrder = 0,
                             Value = "Black"
                         },
@@ -126,7 +174,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("8bb201a1-861c-510e-8775-28fd1862765c"),
                             Code = "blonde",
-                            Key = "hair",
+                            DictionaryId = new Guid("3111da91-68aa-57fd-a1c9-9c85d5a13c86"),
                             SortOrder = 1,
                             Value = "Blonde"
                         },
@@ -134,7 +182,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("a24c2737-2a2c-5b22-aeee-deace784c3a6"),
                             Code = "brown",
-                            Key = "hair",
+                            DictionaryId = new Guid("3111da91-68aa-57fd-a1c9-9c85d5a13c86"),
                             SortOrder = 2,
                             Value = "Brown"
                         },
@@ -142,7 +190,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("0fe65d6f-78d5-5271-ac27-7aeb2b416602"),
                             Code = "brunette",
-                            Key = "hair",
+                            DictionaryId = new Guid("3111da91-68aa-57fd-a1c9-9c85d5a13c86"),
                             SortOrder = 3,
                             Value = "Brunette"
                         },
@@ -150,7 +198,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("a198c4f2-cfcb-5329-999f-5b820c996d9f"),
                             Code = "auburn",
-                            Key = "hair",
+                            DictionaryId = new Guid("3111da91-68aa-57fd-a1c9-9c85d5a13c86"),
                             SortOrder = 4,
                             Value = "Auburn"
                         },
@@ -158,7 +206,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("e2d3623c-a056-522c-81b0-2421c35cad64"),
                             Code = "red",
-                            Key = "hair",
+                            DictionaryId = new Guid("3111da91-68aa-57fd-a1c9-9c85d5a13c86"),
                             SortOrder = 5,
                             Value = "Red"
                         },
@@ -166,7 +214,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("09397218-7eed-5e58-acf9-7293ad8c252a"),
                             Code = "chestnut",
-                            Key = "hair",
+                            DictionaryId = new Guid("3111da91-68aa-57fd-a1c9-9c85d5a13c86"),
                             SortOrder = 6,
                             Value = "Chestnut"
                         },
@@ -174,7 +222,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("9af8865d-3bf9-58e0-bdad-64c2322e291e"),
                             Code = "grey",
-                            Key = "hair",
+                            DictionaryId = new Guid("3111da91-68aa-57fd-a1c9-9c85d5a13c86"),
                             SortOrder = 7,
                             Value = "Grey"
                         },
@@ -182,7 +230,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("68b60079-7c80-56aa-ac20-582b0c612444"),
                             Code = "white",
-                            Key = "hair",
+                            DictionaryId = new Guid("3111da91-68aa-57fd-a1c9-9c85d5a13c86"),
                             SortOrder = 8,
                             Value = "White"
                         },
@@ -190,7 +238,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("102c4d17-af5a-5a88-850b-18a57e893849"),
                             Code = "bald",
-                            Key = "hair",
+                            DictionaryId = new Guid("3111da91-68aa-57fd-a1c9-9c85d5a13c86"),
                             SortOrder = 9,
                             Value = "Bald"
                         },
@@ -198,7 +246,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("b03ca1b4-8639-596d-a74b-fda4d68c571e"),
                             Code = "a1-plus",
-                            Key = "blood",
+                            DictionaryId = new Guid("699baa22-b45e-5f42-8ca6-557bf9b2c501"),
                             SortOrder = 0,
                             Value = "A(1)+"
                         },
@@ -206,7 +254,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("76acd190-5300-54f7-ac4c-2da30c6e7d6a"),
                             Code = "a2-plus",
-                            Key = "blood",
+                            DictionaryId = new Guid("699baa22-b45e-5f42-8ca6-557bf9b2c501"),
                             SortOrder = 1,
                             Value = "A(2)+"
                         },
@@ -214,7 +262,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("c2007c8e-9cbb-5e8a-961f-9a89abceda87"),
                             Code = "b3-plus",
-                            Key = "blood",
+                            DictionaryId = new Guid("699baa22-b45e-5f42-8ca6-557bf9b2c501"),
                             SortOrder = 2,
                             Value = "B(3)+"
                         },
@@ -222,7 +270,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("96da4c9c-2fac-5931-9f28-e1a9ff715059"),
                             Code = "ab4-plus",
-                            Key = "blood",
+                            DictionaryId = new Guid("699baa22-b45e-5f42-8ca6-557bf9b2c501"),
                             SortOrder = 3,
                             Value = "AB(4)+"
                         },
@@ -230,7 +278,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("51d76133-7f87-54fc-be65-6362967e77bb"),
                             Code = "a1-minus",
-                            Key = "blood",
+                            DictionaryId = new Guid("699baa22-b45e-5f42-8ca6-557bf9b2c501"),
                             SortOrder = 4,
                             Value = "A(1)-"
                         },
@@ -238,7 +286,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("dfd3f74d-4ef9-5ac9-a538-a8e4795aa80c"),
                             Code = "a2-minus",
-                            Key = "blood",
+                            DictionaryId = new Guid("699baa22-b45e-5f42-8ca6-557bf9b2c501"),
                             SortOrder = 5,
                             Value = "A(2)-"
                         },
@@ -246,7 +294,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("356e61a1-9833-5b0a-a0c5-bc85ab1cd989"),
                             Code = "b3-minus",
-                            Key = "blood",
+                            DictionaryId = new Guid("699baa22-b45e-5f42-8ca6-557bf9b2c501"),
                             SortOrder = 6,
                             Value = "B(3)-"
                         },
@@ -254,7 +302,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("2184ce16-4c56-5515-a50a-81b8a060e538"),
                             Code = "ab4-minus",
-                            Key = "blood",
+                            DictionaryId = new Guid("699baa22-b45e-5f42-8ca6-557bf9b2c501"),
                             SortOrder = 7,
                             Value = "AB(4)-"
                         },
@@ -262,7 +310,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("0245ec19-fe24-59e4-a21e-c10f3e0d8755"),
                             Code = "AF",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 0,
                             Value = "Afghanistan"
                         },
@@ -270,7 +318,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("e0814619-fed2-569b-a654-24814353779c"),
                             Code = "AL",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 1,
                             Value = "Albania"
                         },
@@ -278,7 +326,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("85b88b7c-0621-54bd-a30c-289269d5057d"),
                             Code = "DZ",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 2,
                             Value = "Algeria"
                         },
@@ -286,7 +334,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("6a371a08-996b-52d4-bccb-207d824e544f"),
                             Code = "AD",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 3,
                             Value = "Andorra"
                         },
@@ -294,7 +342,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("c6e55a9c-eb5c-5089-afcd-ccedd3ffac47"),
                             Code = "AO",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 4,
                             Value = "Angola"
                         },
@@ -302,7 +350,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("558ce65c-849e-56d4-81ea-3f7f07600ef0"),
                             Code = "AG",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 5,
                             Value = "Antigua & Barbuda"
                         },
@@ -310,7 +358,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("4406cc1e-ad5c-5892-b8e8-050e28570c0d"),
                             Code = "AR",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 6,
                             Value = "Argentina"
                         },
@@ -318,7 +366,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("ec57dbb3-7fa0-5511-8a4e-ec4b9ae85e4f"),
                             Code = "AM",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 7,
                             Value = "Armenia"
                         },
@@ -326,7 +374,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("faf820e1-3e00-51af-aa55-c641ff4985e4"),
                             Code = "AU",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 8,
                             Value = "Australia"
                         },
@@ -334,7 +382,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("66c17121-762c-56c5-9e45-495d9be09ed2"),
                             Code = "AT",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 9,
                             Value = "Austria"
                         },
@@ -342,7 +390,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("500b01b8-be99-5a71-a515-da78e43d7567"),
                             Code = "AZ",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 10,
                             Value = "Azerbaijan"
                         },
@@ -350,7 +398,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("7dd9ed11-d952-50d7-85b3-8ce5538115c4"),
                             Code = "BS",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 11,
                             Value = "Bahamas"
                         },
@@ -358,7 +406,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("f69d3652-5050-5b49-a700-e4677cd6af2d"),
                             Code = "BH",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 12,
                             Value = "Bahrain"
                         },
@@ -366,7 +414,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("9be8c923-be9a-548d-96e0-636d25000db2"),
                             Code = "BD",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 13,
                             Value = "Bangladesh"
                         },
@@ -374,7 +422,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("cd1aa48a-240c-5d86-b54e-0e8a01f8234d"),
                             Code = "BB",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 14,
                             Value = "Barbados"
                         },
@@ -382,7 +430,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("d4f44945-6c29-52ba-bdb1-7c358640c94d"),
                             Code = "BY",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 15,
                             Value = "Belarus"
                         },
@@ -390,7 +438,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("d6e8ab11-7146-58d7-aa6b-e877c46536fc"),
                             Code = "BE",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 16,
                             Value = "Belgium"
                         },
@@ -398,7 +446,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("61ef7419-7e78-55a7-bcce-e5292946272d"),
                             Code = "BZ",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 17,
                             Value = "Belize"
                         },
@@ -406,7 +454,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("9a7720a6-4381-5000-8e41-f2e8331f910b"),
                             Code = "BJ",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 18,
                             Value = "Benin"
                         },
@@ -414,7 +462,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("5684d89e-2cd2-5f20-8b2e-342aff2a2ce0"),
                             Code = "BT",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 19,
                             Value = "Bhutan"
                         },
@@ -422,7 +470,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("69fba41c-1e2a-5f0f-a2fa-4b7500fb9955"),
                             Code = "BO",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 20,
                             Value = "Bolivia"
                         },
@@ -430,7 +478,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("7dffedb1-6885-5999-a4b3-6655907896cf"),
                             Code = "BA",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 21,
                             Value = "Bosnia & Herzegovina"
                         },
@@ -438,7 +486,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("bef27845-def0-5a47-9f84-c61e93aed741"),
                             Code = "BW",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 22,
                             Value = "Botswana"
                         },
@@ -446,7 +494,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("f2785866-ee25-5800-a2b3-c46b1f2a3b36"),
                             Code = "BR",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 23,
                             Value = "Brazil"
                         },
@@ -454,7 +502,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("6b8e11e3-f9f5-5b7d-b1eb-b16d2821ceb2"),
                             Code = "BN",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 24,
                             Value = "Brunei"
                         },
@@ -462,7 +510,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("d1ccb3b3-3be3-59e3-92e3-7c958a2142d1"),
                             Code = "BG",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 25,
                             Value = "Bulgaria"
                         },
@@ -470,7 +518,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("eac21aaa-cbd8-5a50-b644-59b658ec6a42"),
                             Code = "BF",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 26,
                             Value = "Burkina Faso"
                         },
@@ -478,7 +526,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("ccb2bfc7-64a0-599e-99f8-d7440a4fc287"),
                             Code = "BI",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 27,
                             Value = "Burundi"
                         },
@@ -486,7 +534,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("d2947524-4ccd-5eae-8186-4b16fc823aca"),
                             Code = "CV",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 28,
                             Value = "Cabo Verde"
                         },
@@ -494,7 +542,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("22c4ae1d-6770-5d56-9f13-bc207a73dbdf"),
                             Code = "KH",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 29,
                             Value = "Cambodia"
                         },
@@ -502,7 +550,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("14077c45-bb3f-5fd9-b22e-f347692984b4"),
                             Code = "CM",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 30,
                             Value = "Cameroon"
                         },
@@ -510,7 +558,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("a2dd830b-8c07-57e5-b6b9-b1ee6f61b8f3"),
                             Code = "CA",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 31,
                             Value = "Canada"
                         },
@@ -518,7 +566,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("6c7b4ad2-84d1-53a5-af0b-a57bab799910"),
                             Code = "CF",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 32,
                             Value = "Central African Republic"
                         },
@@ -526,7 +574,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("e7a98ccf-1dd7-5039-a91a-d9a385980175"),
                             Code = "TD",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 33,
                             Value = "Chad"
                         },
@@ -534,7 +582,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("82533942-7631-5a3e-8c5f-483b5cc595aa"),
                             Code = "CL",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 34,
                             Value = "Chile"
                         },
@@ -542,7 +590,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("c8c1d1bc-cf5e-5cce-b2b3-90f154c2d45d"),
                             Code = "CN",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 35,
                             Value = "China"
                         },
@@ -550,7 +598,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("f253c8ba-fb0d-59d9-9fd3-cc12bef70474"),
                             Code = "CO",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 36,
                             Value = "Colombia"
                         },
@@ -558,7 +606,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("cbd9aaa6-aa5e-5a24-8354-08f2649d9963"),
                             Code = "KM",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 37,
                             Value = "Comoros"
                         },
@@ -566,7 +614,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("3e9bfcf4-6b14-52e3-89dc-35664e764890"),
                             Code = "CG",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 38,
                             Value = "Congo"
                         },
@@ -574,7 +622,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("39d315f5-54e5-57f2-a310-1094c5c6d401"),
                             Code = "CD",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 39,
                             Value = "Congo (DRC)"
                         },
@@ -582,7 +630,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("0b7d6680-eb15-5d16-acf1-df861975f097"),
                             Code = "CR",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 40,
                             Value = "Costa Rica"
                         },
@@ -590,7 +638,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("365b2e15-76e5-5dd5-8445-8df931c76220"),
                             Code = "HR",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 41,
                             Value = "Croatia"
                         },
@@ -598,7 +646,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("3634e3e2-c199-59aa-b5f1-9d0ee15ac093"),
                             Code = "CU",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 42,
                             Value = "Cuba"
                         },
@@ -606,7 +654,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("6b492ca4-ba9a-52ce-816d-ba48adba67f8"),
                             Code = "CY",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 43,
                             Value = "Cyprus"
                         },
@@ -614,7 +662,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("e279a198-7592-5fb7-a1af-a44f3abd0891"),
                             Code = "CZ",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 44,
                             Value = "Czechia"
                         },
@@ -622,7 +670,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("379b99f1-254e-559e-89f7-69f4c76e52e5"),
                             Code = "DK",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 45,
                             Value = "Denmark"
                         },
@@ -630,7 +678,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("d95d890e-d467-5370-b2a9-76a925fe76e4"),
                             Code = "DJ",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 46,
                             Value = "Djibouti"
                         },
@@ -638,7 +686,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("51bc2c3a-44fe-539b-93ad-dab658702e82"),
                             Code = "DM",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 47,
                             Value = "Dominica"
                         },
@@ -646,7 +694,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("550497d0-e506-5700-8b16-5eb1c913f04b"),
                             Code = "DO",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 48,
                             Value = "Dominican Republic"
                         },
@@ -654,7 +702,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("b3ed23e9-1ca5-5f88-abfb-574587d442d5"),
                             Code = "EC",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 49,
                             Value = "Ecuador"
                         },
@@ -662,7 +710,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("680bee40-c56a-5dd6-b393-9668190bed9a"),
                             Code = "EG",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 50,
                             Value = "Egypt"
                         },
@@ -670,7 +718,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("ee4273aa-3a1f-5546-931c-e5ddf83ed2e6"),
                             Code = "SV",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 51,
                             Value = "El Salvador"
                         },
@@ -678,7 +726,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("019042cb-1327-5d99-88a8-ed12903998c7"),
                             Code = "GQ",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 52,
                             Value = "Equatorial Guinea"
                         },
@@ -686,7 +734,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("b6a4966d-1de4-5d76-9cf1-a3f68209e427"),
                             Code = "ER",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 53,
                             Value = "Eritrea"
                         },
@@ -694,7 +742,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("682ead77-c44f-5ad6-b816-b59332a0ef7b"),
                             Code = "EE",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 54,
                             Value = "Estonia"
                         },
@@ -702,7 +750,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("be51a2af-4852-5c6a-8f62-f2dc2f466ea8"),
                             Code = "SZ",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 55,
                             Value = "Eswatini"
                         },
@@ -710,7 +758,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("b5d84e90-5148-55e8-ae7c-629e21fc5ae5"),
                             Code = "ET",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 56,
                             Value = "Ethiopia"
                         },
@@ -718,7 +766,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("e68e11c5-9054-52bf-9220-31ecd09d9b09"),
                             Code = "FJ",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 57,
                             Value = "Fiji"
                         },
@@ -726,7 +774,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("59285ea7-c661-5815-8c8a-5a0885cc68b5"),
                             Code = "FI",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 58,
                             Value = "Finland"
                         },
@@ -734,7 +782,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("f034ec36-6caf-538d-a757-7133b2d00575"),
                             Code = "FR",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 59,
                             Value = "France"
                         },
@@ -742,7 +790,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("91c01bf4-0dd6-56ab-b48f-8235a6e4e0c4"),
                             Code = "GA",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 60,
                             Value = "Gabon"
                         },
@@ -750,7 +798,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("b9c68401-2fce-5106-b6f5-edc259228e7d"),
                             Code = "GM",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 61,
                             Value = "Gambia"
                         },
@@ -758,7 +806,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("821caba7-92c3-5d1a-b491-95ff57aed260"),
                             Code = "GE",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 62,
                             Value = "Georgia"
                         },
@@ -766,7 +814,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("38d794d4-f9f6-5a57-8af2-60ea29b49fbd"),
                             Code = "DE",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 63,
                             Value = "Germany"
                         },
@@ -774,7 +822,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("c2f96f54-4621-5753-830c-19034aca4eaf"),
                             Code = "GH",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 64,
                             Value = "Ghana"
                         },
@@ -782,7 +830,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("f7b2cb23-3933-5621-9b68-e84579cc4e92"),
                             Code = "GR",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 65,
                             Value = "Greece"
                         },
@@ -790,7 +838,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("aead14f0-4bd2-5aa9-afcb-95071507c509"),
                             Code = "GD",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 66,
                             Value = "Grenada"
                         },
@@ -798,7 +846,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("91ef520b-8075-5e65-ad0f-03a1de96e133"),
                             Code = "GT",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 67,
                             Value = "Guatemala"
                         },
@@ -806,7 +854,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("26e388c3-3b3c-5546-bd62-7962df0235b9"),
                             Code = "GN",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 68,
                             Value = "Guinea"
                         },
@@ -814,7 +862,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("c859c3a8-0ef8-54a3-9bd5-25bc99d3f8fb"),
                             Code = "GW",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 69,
                             Value = "Guinea-Bissau"
                         },
@@ -822,7 +870,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("df54d654-7c8b-5381-af2e-c08cd73a6ddf"),
                             Code = "GY",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 70,
                             Value = "Guyana"
                         },
@@ -830,7 +878,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("a98298fd-a56e-5f61-854a-6f97f9b1f5bc"),
                             Code = "HT",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 71,
                             Value = "Haiti"
                         },
@@ -838,7 +886,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("f70c5c99-dafd-5b0b-9b7d-36412e027fb2"),
                             Code = "HN",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 72,
                             Value = "Honduras"
                         },
@@ -846,7 +894,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("a8369e72-9bb7-5b9b-a0c8-36fc31849432"),
                             Code = "HU",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 73,
                             Value = "Hungary"
                         },
@@ -854,7 +902,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("9914aa23-6a2a-5483-b8f9-2700eeed877e"),
                             Code = "IS",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 74,
                             Value = "Iceland"
                         },
@@ -862,7 +910,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("52f5657c-50cc-52e9-be04-ac63c19056f7"),
                             Code = "IN",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 75,
                             Value = "India"
                         },
@@ -870,7 +918,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("634e6ee1-a313-50bd-bb95-8e8e2ad7fd8b"),
                             Code = "ID",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 76,
                             Value = "Indonesia"
                         },
@@ -878,7 +926,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("6b077b8c-19dd-5cfe-b1e4-9feac81b1bf6"),
                             Code = "IR",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 77,
                             Value = "Iran"
                         },
@@ -886,7 +934,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("49df4f86-4aad-52f5-bb94-1773e02724db"),
                             Code = "IQ",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 78,
                             Value = "Iraq"
                         },
@@ -894,7 +942,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("9c5bafb4-df81-52d4-a773-20ee9ac7df61"),
                             Code = "IE",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 79,
                             Value = "Ireland"
                         },
@@ -902,7 +950,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("59ba348c-a89c-5a32-aa57-2addd6a8b673"),
                             Code = "IL",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 80,
                             Value = "Israel"
                         },
@@ -910,7 +958,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("73a12f77-22d6-5504-a1df-82a06a33d933"),
                             Code = "IT",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 81,
                             Value = "Italy"
                         },
@@ -918,7 +966,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("1b3a1b6b-a58a-5cb2-82d2-55a35701d803"),
                             Code = "JM",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 82,
                             Value = "Jamaica"
                         },
@@ -926,7 +974,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("a68e3328-0b27-5f8a-80c3-388386b1e433"),
                             Code = "JP",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 83,
                             Value = "Japan"
                         },
@@ -934,7 +982,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("170b4409-afd5-502f-83c0-59170760e412"),
                             Code = "JO",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 84,
                             Value = "Jordan"
                         },
@@ -942,7 +990,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("1f97b4f2-6fca-5b73-aa85-5048a55b6f76"),
                             Code = "KZ",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 85,
                             Value = "Kazakhstan"
                         },
@@ -950,7 +998,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("e2ab88d8-ed71-532d-9d36-eaf3f1184c69"),
                             Code = "KE",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 86,
                             Value = "Kenya"
                         },
@@ -958,7 +1006,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("bae8877a-94da-5d6a-8dde-4286b4138257"),
                             Code = "KI",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 87,
                             Value = "Kiribati"
                         },
@@ -966,7 +1014,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("716d2f88-5098-5f65-80cb-688c009ad4b4"),
                             Code = "KW",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 88,
                             Value = "Kuwait"
                         },
@@ -974,7 +1022,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("9e53e531-af77-54c4-bbe9-0a679493931d"),
                             Code = "KG",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 89,
                             Value = "Kyrgyzstan"
                         },
@@ -982,7 +1030,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("4e6fe237-e136-5ac6-9ea9-63008cdaf9e1"),
                             Code = "LA",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 90,
                             Value = "Laos"
                         },
@@ -990,7 +1038,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("6e22453b-e2ed-5853-b48d-62a0b4c5cd03"),
                             Code = "LV",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 91,
                             Value = "Latvia"
                         },
@@ -998,7 +1046,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("b7d63f23-116e-5e65-b051-2751f32e500e"),
                             Code = "LB",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 92,
                             Value = "Lebanon"
                         },
@@ -1006,7 +1054,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("eea11fc7-1266-585b-a20c-a7d8be645eb2"),
                             Code = "LS",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 93,
                             Value = "Lesotho"
                         },
@@ -1014,7 +1062,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("4040f307-b643-58f4-b935-32ed45849051"),
                             Code = "LR",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 94,
                             Value = "Liberia"
                         },
@@ -1022,7 +1070,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("73e210ce-6254-5e2a-9211-105a82a5849a"),
                             Code = "LY",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 95,
                             Value = "Libya"
                         },
@@ -1030,7 +1078,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("342ea40d-0d93-56d3-897c-fd57e9903812"),
                             Code = "LI",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 96,
                             Value = "Liechtenstein"
                         },
@@ -1038,7 +1086,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("5c08709e-5487-5e9a-b846-f19c2c898a42"),
                             Code = "LT",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 97,
                             Value = "Lithuania"
                         },
@@ -1046,7 +1094,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("220bdcd3-968e-58cf-8f2b-5e52f2bafb00"),
                             Code = "LU",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 98,
                             Value = "Luxembourg"
                         },
@@ -1054,7 +1102,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("e13585e2-baf7-535c-9c5e-b6b07ad5f41f"),
                             Code = "MG",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 99,
                             Value = "Madagascar"
                         },
@@ -1062,7 +1110,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("5f3dbadd-80a8-5ad3-bbae-4cf7cc0a87f9"),
                             Code = "MW",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 100,
                             Value = "Malawi"
                         },
@@ -1070,7 +1118,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("cc776d81-0743-57bc-a35d-5116aa6286a9"),
                             Code = "MY",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 101,
                             Value = "Malaysia"
                         },
@@ -1078,7 +1126,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("4dcc7a3c-b764-5558-8937-99e8e8e1ab91"),
                             Code = "MV",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 102,
                             Value = "Maldives"
                         },
@@ -1086,7 +1134,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("a0113795-98ed-5a31-ad79-ff4c11a77ad6"),
                             Code = "ML",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 103,
                             Value = "Mali"
                         },
@@ -1094,7 +1142,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("903f4b8b-7115-5749-b7fa-999eccacbd65"),
                             Code = "MT",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 104,
                             Value = "Malta"
                         },
@@ -1102,7 +1150,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("64709ed0-8f48-54b9-83cc-93a92b8e7c54"),
                             Code = "MH",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 105,
                             Value = "Marshall Islands"
                         },
@@ -1110,7 +1158,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("70d7bac9-bde4-54d0-8656-94d70ec02ee9"),
                             Code = "MR",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 106,
                             Value = "Mauritania"
                         },
@@ -1118,7 +1166,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("0e7829dd-28fd-5ead-9757-daba8d47eebd"),
                             Code = "MU",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 107,
                             Value = "Mauritius"
                         },
@@ -1126,7 +1174,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("aa71a230-2290-591e-a5b2-b55c97b0b624"),
                             Code = "MX",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 108,
                             Value = "Mexico"
                         },
@@ -1134,7 +1182,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("ca78858c-f566-59f4-8e35-b5e34f1e257f"),
                             Code = "FM",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 109,
                             Value = "Micronesia"
                         },
@@ -1142,7 +1190,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("d500c619-a1dc-5965-b6a7-7934c21bf72e"),
                             Code = "MD",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 110,
                             Value = "Moldova"
                         },
@@ -1150,7 +1198,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("5302d6a7-151b-5f16-bc4e-4b4bec50af3d"),
                             Code = "MC",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 111,
                             Value = "Monaco"
                         },
@@ -1158,7 +1206,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("9fe8a14a-478a-5c1b-ac8c-8a41f6ec6755"),
                             Code = "MN",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 112,
                             Value = "Mongolia"
                         },
@@ -1166,7 +1214,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("1895dcb0-2f76-55b9-be91-7708d57e0b77"),
                             Code = "ME",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 113,
                             Value = "Montenegro"
                         },
@@ -1174,7 +1222,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("b8c95f9c-f173-5ce5-8907-a7a03f67597b"),
                             Code = "MA",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 114,
                             Value = "Morocco"
                         },
@@ -1182,7 +1230,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("56b3c5eb-fdbd-5877-8182-a655d8e38606"),
                             Code = "MZ",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 115,
                             Value = "Mozambique"
                         },
@@ -1190,7 +1238,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("351aeebf-4acf-55ad-90a9-56b96afba6b8"),
                             Code = "MM",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 116,
                             Value = "Myanmar"
                         },
@@ -1198,7 +1246,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("4d833b0f-f78d-59c2-b06f-897bfdb951ea"),
                             Code = "NA",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 117,
                             Value = "Namibia"
                         },
@@ -1206,7 +1254,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("ec32c114-c56e-5d74-9245-233d879cf181"),
                             Code = "NR",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 118,
                             Value = "Nauru"
                         },
@@ -1214,7 +1262,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("a177c8d5-98a4-5bbc-a905-388b1f4f1a85"),
                             Code = "NP",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 119,
                             Value = "Nepal"
                         },
@@ -1222,7 +1270,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("93a307ca-f100-52d9-9ce4-3ee803921077"),
                             Code = "NL",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 120,
                             Value = "Netherlands"
                         },
@@ -1230,7 +1278,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("75027d69-6175-5391-9b1b-12f7d7579d1c"),
                             Code = "NZ",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 121,
                             Value = "New Zealand"
                         },
@@ -1238,7 +1286,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("b43e1710-83db-5d22-8b4e-1d73daca02c9"),
                             Code = "NI",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 122,
                             Value = "Nicaragua"
                         },
@@ -1246,7 +1294,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("5be45ad2-4da2-5231-9757-9c4a6890308c"),
                             Code = "NE",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 123,
                             Value = "Niger"
                         },
@@ -1254,7 +1302,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("c9e3898b-7baa-5c99-8f97-47168d15b0cb"),
                             Code = "NG",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 124,
                             Value = "Nigeria"
                         },
@@ -1262,7 +1310,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("cb9be555-c9a7-5905-a0de-73f9b307c7f4"),
                             Code = "NO",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 125,
                             Value = "Norway"
                         },
@@ -1270,7 +1318,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("0a805022-2f32-5cd8-babf-9e85ac836054"),
                             Code = "OM",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 126,
                             Value = "Oman"
                         },
@@ -1278,7 +1326,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("f703d894-3a64-5e2e-b389-1cb99de6f756"),
                             Code = "PK",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 127,
                             Value = "Pakistan"
                         },
@@ -1286,7 +1334,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("bf805c43-c1b1-5f6e-99b5-cb034af33a35"),
                             Code = "PW",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 128,
                             Value = "Palau"
                         },
@@ -1294,7 +1342,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("05f5cabe-06c7-5bf4-84e5-232ffea7b8a3"),
                             Code = "PA",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 129,
                             Value = "Panama"
                         },
@@ -1302,7 +1350,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("7ba7d01f-37d5-5b7c-9ce3-8e0800e4a8f3"),
                             Code = "PG",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 130,
                             Value = "Papua New Guinea"
                         },
@@ -1310,7 +1358,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("6b5f548f-95ce-5e75-9549-55116f59d6be"),
                             Code = "PY",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 131,
                             Value = "Paraguay"
                         },
@@ -1318,7 +1366,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("d79490c4-13f7-5694-940f-51894a7e93c5"),
                             Code = "PE",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 132,
                             Value = "Peru"
                         },
@@ -1326,7 +1374,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("e4a25682-cde6-5c17-883b-13110a3d61b4"),
                             Code = "PH",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 133,
                             Value = "Philippines"
                         },
@@ -1334,7 +1382,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("f76e5e0a-3540-5e76-8996-ac5d9858913c"),
                             Code = "PL",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 134,
                             Value = "Poland"
                         },
@@ -1342,7 +1390,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("95e5e01e-bc7e-5946-91d4-c3c758bb3942"),
                             Code = "PT",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 135,
                             Value = "Portugal"
                         },
@@ -1350,7 +1398,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("657ea6b6-bd5a-5e4b-8faf-781bd5fe5d4a"),
                             Code = "QA",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 136,
                             Value = "Qatar"
                         },
@@ -1358,7 +1406,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("7bd3cf81-05c2-5abe-8b37-6b64ad45b34e"),
                             Code = "RO",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 137,
                             Value = "Romania"
                         },
@@ -1366,7 +1414,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("10f2f27c-10bf-5162-a659-ae6b998524af"),
                             Code = "RU",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 138,
                             Value = "Russia"
                         },
@@ -1374,7 +1422,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("d6687031-14b6-5a07-88a4-aded2ed4c454"),
                             Code = "RW",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 139,
                             Value = "Rwanda"
                         },
@@ -1382,7 +1430,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("89c25bfe-568b-5ed2-8dd8-8188e036ab87"),
                             Code = "KN",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 140,
                             Value = "St. Kitts & Nevis"
                         },
@@ -1390,7 +1438,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("664317a1-9d17-5908-a9b0-223de6a79542"),
                             Code = "LC",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 141,
                             Value = "St. Lucia"
                         },
@@ -1398,7 +1446,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("5d6cc32c-4594-51c2-8b0f-bc20d6d3adf9"),
                             Code = "VC",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 142,
                             Value = "St. Vincent & Grenadines"
                         },
@@ -1406,7 +1454,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("8bdc876e-7bd5-5af2-928a-abd4eed57b74"),
                             Code = "WS",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 143,
                             Value = "Samoa"
                         },
@@ -1414,7 +1462,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("7dc8d3b0-9fe7-5d20-a688-53a61dab5975"),
                             Code = "SM",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 144,
                             Value = "San Marino"
                         },
@@ -1422,7 +1470,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("61073c6b-016a-5f43-aa63-3486dce4b2ad"),
                             Code = "ST",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 145,
                             Value = "São Tomé & Príncipe"
                         },
@@ -1430,7 +1478,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("04e5352e-b451-5079-bf04-728feb9f11b0"),
                             Code = "SA",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 146,
                             Value = "Saudi Arabia"
                         },
@@ -1438,7 +1486,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("d8227fb0-af5e-5bf5-beba-0f184ae7d980"),
                             Code = "SN",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 147,
                             Value = "Senegal"
                         },
@@ -1446,7 +1494,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("bacd00d0-8449-5ae7-89e2-902a7f87494f"),
                             Code = "RS",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 148,
                             Value = "Serbia"
                         },
@@ -1454,7 +1502,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("7bb52d7f-7c4b-56ed-8193-e9adde418bbe"),
                             Code = "SC",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 149,
                             Value = "Seychelles"
                         },
@@ -1462,7 +1510,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("6461d841-af95-5253-995c-9f70512ef268"),
                             Code = "SL",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 150,
                             Value = "Sierra Leone"
                         },
@@ -1470,7 +1518,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("d82ac924-ef28-5095-994b-7b104926e818"),
                             Code = "SG",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 151,
                             Value = "Singapore"
                         },
@@ -1478,7 +1526,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("841e1fb1-2451-5721-a03b-fac05155ae43"),
                             Code = "SK",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 152,
                             Value = "Slovakia"
                         },
@@ -1486,7 +1534,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("93613e0a-10f7-5031-b903-1ab30aea6cc8"),
                             Code = "SI",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 153,
                             Value = "Slovenia"
                         },
@@ -1494,7 +1542,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("fd012e02-7f12-552c-83cf-0ca38d04f4f4"),
                             Code = "SB",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 154,
                             Value = "Solomon Islands"
                         },
@@ -1502,7 +1550,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("321f76d1-38e8-5874-8447-9464eac29c06"),
                             Code = "SO",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 155,
                             Value = "Somalia"
                         },
@@ -1510,7 +1558,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("d367c318-19ed-59b1-b901-1d54eb985d14"),
                             Code = "ZA",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 156,
                             Value = "South Africa"
                         },
@@ -1518,7 +1566,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("24cda084-55af-5467-b3e9-79f2337b12df"),
                             Code = "SS",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 157,
                             Value = "South Sudan"
                         },
@@ -1526,7 +1574,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("9bd94cd2-74d2-562f-b600-e03d9ee8de7d"),
                             Code = "ES",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 158,
                             Value = "Spain"
                         },
@@ -1534,7 +1582,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("40c6a8fc-446a-5cff-8f46-5734d46fa21d"),
                             Code = "LK",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 159,
                             Value = "Sri Lanka"
                         },
@@ -1542,7 +1590,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("fa53b05e-7f91-556e-b65a-079215ad46a3"),
                             Code = "SD",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 160,
                             Value = "Sudan"
                         },
@@ -1550,7 +1598,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("8150aadb-afdb-54a8-a24b-41bcd257564e"),
                             Code = "SR",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 161,
                             Value = "Suriname"
                         },
@@ -1558,7 +1606,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("c31bcb33-e576-5b49-aa2d-6ea95e6a4bb4"),
                             Code = "SE",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 162,
                             Value = "Sweden"
                         },
@@ -1566,7 +1614,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("dacd87c0-10de-5b6a-bd14-36306a7b2316"),
                             Code = "CH",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 163,
                             Value = "Switzerland"
                         },
@@ -1574,7 +1622,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("da4a8d46-1df1-57b1-85ff-959ddf6f1075"),
                             Code = "SY",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 164,
                             Value = "Syria"
                         },
@@ -1582,7 +1630,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("301b2681-c323-5ec6-b5df-c934a2a9d9ab"),
                             Code = "TW",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 165,
                             Value = "Taiwan"
                         },
@@ -1590,7 +1638,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("39ccce05-2d26-51f9-9491-5d2bb1542608"),
                             Code = "TJ",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 166,
                             Value = "Tajikistan"
                         },
@@ -1598,7 +1646,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("bff9a79e-4fa2-5e78-b1f0-9b4cc964ccd8"),
                             Code = "TZ",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 167,
                             Value = "Tanzania"
                         },
@@ -1606,7 +1654,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("0de9654b-d2c7-525c-b023-1faa504f722d"),
                             Code = "TH",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 168,
                             Value = "Thailand"
                         },
@@ -1614,7 +1662,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("da7d19eb-d462-55cc-bd0d-79da15758943"),
                             Code = "TL",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 169,
                             Value = "Timor-Leste"
                         },
@@ -1622,7 +1670,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("861c4c12-25d1-5828-bcdc-28f73c54fe6d"),
                             Code = "TG",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 170,
                             Value = "Togo"
                         },
@@ -1630,7 +1678,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("289484cd-e843-5841-8a9b-67d9f216533d"),
                             Code = "TO",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 171,
                             Value = "Tonga"
                         },
@@ -1638,7 +1686,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("8df0335d-6a7e-57fa-8d68-98dcf01c9acb"),
                             Code = "TT",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 172,
                             Value = "Trinidad & Tobago"
                         },
@@ -1646,7 +1694,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("3e1dabe2-36fe-5115-bffa-c751e1665eb9"),
                             Code = "TN",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 173,
                             Value = "Tunisia"
                         },
@@ -1654,7 +1702,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("c16a7ee4-9345-5f10-9064-0ef2f5564470"),
                             Code = "TR",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 174,
                             Value = "Turkey"
                         },
@@ -1662,7 +1710,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("80b0c859-1fa8-5f03-bed5-b52e41d2ab17"),
                             Code = "TM",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 175,
                             Value = "Turkmenistan"
                         },
@@ -1670,7 +1718,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("6629cf59-4867-5aad-8220-682fa511e416"),
                             Code = "TV",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 176,
                             Value = "Tuvalu"
                         },
@@ -1678,7 +1726,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("05a2ff3b-0a3c-5ff9-ae6a-34cbf4aa1fdb"),
                             Code = "UG",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 177,
                             Value = "Uganda"
                         },
@@ -1686,7 +1734,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("db05514b-0bb3-596d-a4fb-23eca62825af"),
                             Code = "UA",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 178,
                             Value = "Ukraine"
                         },
@@ -1694,7 +1742,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("9f308f8c-1464-5a39-aef7-09c99c9df57f"),
                             Code = "AE",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 179,
                             Value = "United Arab Emirates"
                         },
@@ -1702,7 +1750,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("db779486-71bb-5c12-a08a-fe9b68de8c8f"),
                             Code = "GB",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 180,
                             Value = "United Kingdom"
                         },
@@ -1710,7 +1758,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("488d78fb-78e5-5fdd-b06e-abafdfe310d9"),
                             Code = "US",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 181,
                             Value = "United States"
                         },
@@ -1718,7 +1766,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("c42e6328-6c36-5c23-b6b1-233ebb83b3ea"),
                             Code = "UY",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 182,
                             Value = "Uruguay"
                         },
@@ -1726,7 +1774,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("4bddade3-3ea1-5a25-8eb6-13e8d28ea947"),
                             Code = "UZ",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 183,
                             Value = "Uzbekistan"
                         },
@@ -1734,7 +1782,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("4c116c95-bdd3-575e-a46d-570651456d60"),
                             Code = "VU",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 184,
                             Value = "Vanuatu"
                         },
@@ -1742,7 +1790,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("0297bb89-2d60-5b3c-92a4-b7d4b1f3614c"),
                             Code = "VE",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 185,
                             Value = "Venezuela"
                         },
@@ -1750,7 +1798,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("84949394-ca92-5e93-a6ef-34c0aa7127d9"),
                             Code = "VN",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 186,
                             Value = "Vietnam"
                         },
@@ -1758,7 +1806,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("18c163de-0ce2-5286-9cfe-854716868fd4"),
                             Code = "YE",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 187,
                             Value = "Yemen"
                         },
@@ -1766,7 +1814,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("a25cff38-c41e-556c-8a84-d6a5b299a2f8"),
                             Code = "ZM",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 188,
                             Value = "Zambia"
                         },
@@ -1774,7 +1822,7 @@ namespace Donors.Storage.Postgres.Migrations
                         {
                             Id = new Guid("5b04a841-c0d0-57e5-8c1e-420a1b090a01"),
                             Code = "ZW",
-                            Key = "country",
+                            DictionaryId = new Guid("c67c4da0-dc77-5efa-9741-739b98484c87"),
                             SortOrder = 189,
                             Value = "Zimbabwe"
                         });
@@ -1915,6 +1963,15 @@ namespace Donors.Storage.Postgres.Migrations
                     b.HasIndex("DonorId");
 
                     b.ToTable("photos", (string)null);
+                });
+
+            modelBuilder.Entity("Donors.Storage.Postgres.DictionaryRow", b =>
+                {
+                    b.HasOne("Donors.Storage.Postgres.DictionaryGroupRow", null)
+                        .WithMany()
+                        .HasForeignKey("DictionaryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }

@@ -10,6 +10,7 @@ public sealed class DonorsDbContext : DbContext
 
     public DbSet<DonorRow> Donors => Set<DonorRow>();
     public DbSet<PhotoRow> Photos => Set<PhotoRow>();
+    public DbSet<DictionaryGroupRow> Dictionaries => Set<DictionaryGroupRow>();
     public DbSet<DictionaryRow> DictionaryEntries => Set<DictionaryRow>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -32,17 +33,47 @@ public sealed class DonorsDbContext : DbContext
         photo.Property(p => p.Category).HasConversion<int>();
         photo.HasIndex(p => p.DonorId);
 
+        var group = modelBuilder.Entity<DictionaryGroupRow>();
+        group.ToTable("dictionaries");
+        group.HasKey(g => g.Id);
+        group.Property(g => g.Id).HasColumnType("uuid");
+        group.Property(g => g.Key).HasMaxLength(32).IsRequired();
+        group.Property(g => g.Title).HasMaxLength(64).IsRequired();
+        group.HasIndex(g => g.Key).IsUnique();
+        group.HasData(BuildGroupSeedData());
+
         var dict = modelBuilder.Entity<DictionaryRow>();
         dict.ToTable("dictionary_entries");
         dict.HasKey(d => d.Id);
         dict.Property(d => d.Id).HasColumnType("uuid");
-        dict.Property(d => d.Key).HasMaxLength(32).IsRequired();
+        dict.Property(d => d.DictionaryId).HasColumnType("uuid").IsRequired();
         dict.Property(d => d.Value).HasMaxLength(128).IsRequired();
         dict.Property(d => d.Code).HasMaxLength(32).IsRequired();
-        dict.HasIndex(d => new { d.Key, d.Code }).IsUnique();
-        dict.HasIndex(d => new { d.Key, d.Value }).IsUnique();
+        dict.HasOne<DictionaryGroupRow>()
+            .WithMany()
+            .HasForeignKey(d => d.DictionaryId)
+            .OnDelete(DeleteBehavior.Restrict);
+        dict.HasIndex(d => new { d.DictionaryId, d.Code }).IsUnique();
+        dict.HasIndex(d => new { d.DictionaryId, d.Value }).IsUnique();
         dict.HasData(BuildSeedData());
     }
+
+    /// <summary>The four dictionary groups (the parent registry). Deterministic ids
+    /// from "dictionary|{key}" so they stay stable across migrations.</summary>
+    private static readonly (string Key, string Title)[] Groups =
+    {
+        ("eyes", "Eye color"),
+        ("hair", "Hair color"),
+        ("blood", "Blood type"),
+        ("country", "Country"),
+    };
+
+    internal static Guid GroupId(string key) => DeterministicGuid.Create($"dictionary|{key}");
+
+    private static DictionaryGroupRow[] BuildGroupSeedData()
+        => Groups
+            .Select(g => new DictionaryGroupRow { Id = GroupId(g.Key), Key = g.Key, Title = g.Title })
+            .ToArray();
 
     /// <summary>Slug rule: lowercase, strip parens, replace '+' with '-plus', replace trailing '-' with '-minus',
     /// replace spaces with '-'. Examples: "Green"→"green", "A(1)+"→"a1-plus", "AB(4)-"→"ab4-minus".</summary>
@@ -71,7 +102,7 @@ public sealed class DonorsDbContext : DbContext
             rows.Add(new DictionaryRow
             {
                 Id = DeterministicGuid.Create($"eyes|{code}"),
-                Key = "eyes",
+                DictionaryId = GroupId("eyes"),
                 Value = eyes[i],
                 Code = code,
                 SortOrder = i,
@@ -86,7 +117,7 @@ public sealed class DonorsDbContext : DbContext
             rows.Add(new DictionaryRow
             {
                 Id = DeterministicGuid.Create($"hair|{code}"),
-                Key = "hair",
+                DictionaryId = GroupId("hair"),
                 Value = hair[i],
                 Code = code,
                 SortOrder = i,
@@ -101,7 +132,7 @@ public sealed class DonorsDbContext : DbContext
             rows.Add(new DictionaryRow
             {
                 Id = DeterministicGuid.Create($"blood|{code}"),
-                Key = "blood",
+                DictionaryId = GroupId("blood"),
                 Value = blood[i],
                 Code = code,
                 SortOrder = i,
@@ -133,7 +164,7 @@ public sealed class DonorsDbContext : DbContext
                 rows.Add(new DictionaryRow
                 {
                     Id = DeterministicGuid.Create($"country|{slug}"),
-                    Key = "country",
+                    DictionaryId = GroupId("country"),
                     Value = region.EnglishName,
                     Code = cc,
                     SortOrder = countryIndex++,
