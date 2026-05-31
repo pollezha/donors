@@ -59,13 +59,12 @@
 import { useI18n } from "vue-i18n";
 import FilterPill from "./FilterPill.vue";
 import { useFiltersStore } from "@/stores/filters";
+import { AGE_GROUPS, HEIGHT_GROUPS } from "@/lib/groups";
 
 defineProps<{ tagOptions: string[] }>();
 const { t } = useI18n();
 const store = useFiltersStore();
 
-const AGE_GROUPS    = ["18-24", "25-34", "35-44", "45+"];
-const HEIGHT_GROUPS = ["<160", "160-169", "170-179", "180+"];
 const BLOOD_GROUPS  = ["A(1)+", "A(2)+", "B(3)+", "AB(4)+", "A(1)-", "A(2)-", "B(3)-", "AB(4)-"];
 const EYES          = ["Green", "Blue", "Brown", "Hazel", "Grey"];
 const HAIR          = ["Blonde", "Brunette", "Black", "Red", "Brown"];

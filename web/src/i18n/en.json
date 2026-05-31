@@ -28,5 +28,5 @@
                  "gallery": "Gallery", "childhood": "Childhood / Family" }
   },
   "card": { "name": "Name", "gender": "Gender", "age": "Age", "price": "Price", "type": "Type", "ageGroup": "Age group", "heightGroup": "Height group", "extId": "Ext ID", "addDonor": "+ Add donor" },
-  "common": { "loading": "Loading...", "empty": "No donors yet", "emptyFilters": "No results — try resetting filters" }
+  "common": { "loading": "Loading...", "empty": "No donors yet", "emptyFilters": "No results — try resetting filters", "auto": "auto" }
 }

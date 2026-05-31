@@ -11,10 +11,21 @@
     <EditField :label="t('card.type')" :model-value="donor.donorType" :editing="editing" kind="select"
       :options="DONOR_TYPES" :label-fn="(k) => t(`donorType.${k}`)"
       @update:model-value="donor.donorType = ($event || donor.donorType) as any" />
-    <EditField :label="t('card.ageGroup')" :model-value="donor.ageGroup" :editing="editing" kind="text"
-      @update:model-value="donor.ageGroup = $event as any" />
-    <EditField :label="t('card.heightGroup')" :model-value="donor.heightGroup" :editing="editing" kind="text"
-      @update:model-value="donor.heightGroup = $event as any" />
+    <!-- Age group / Height group are derived from Age / Height (computed on save) -->
+    <div class="grid grid-cols-[120px_1fr] items-start gap-3 py-2">
+      <div class="text-xs uppercase tracking-wide text-neutral-500 pt-2">{{ t('card.ageGroup') }}</div>
+      <div class="pt-2 text-sm text-neutral-700">
+        {{ computeAgeGroup(donor.age) ?? "—" }}
+        <span class="ml-1 text-xs text-neutral-400">({{ t('common.auto') }})</span>
+      </div>
+    </div>
+    <div class="grid grid-cols-[120px_1fr] items-start gap-3 py-2">
+      <div class="text-xs uppercase tracking-wide text-neutral-500 pt-2">{{ t('card.heightGroup') }}</div>
+      <div class="pt-2 text-sm text-neutral-700">
+        {{ computeHeightGroup(donor.height) ?? "—" }}
+        <span class="ml-1 text-xs text-neutral-400">({{ t('common.auto') }})</span>
+      </div>
+    </div>
     <EditField :label="t('card.extId')" :model-value="donor.externalId" :editing="editing" kind="number"
       @update:model-value="donor.externalId = $event as any" />
     <EditField :label="t('card.price')" :model-value="donor.price" :editing="editing" kind="text"
@@ -26,6 +37,7 @@
 import { useI18n } from "vue-i18n";
 import type { CardDto } from "@/api/types";
 import EditField from "../EditField.vue";
+import { computeAgeGroup, computeHeightGroup } from "@/lib/groups";
 
 defineProps<{ donor: CardDto; editing: boolean }>();
 const { t } = useI18n();

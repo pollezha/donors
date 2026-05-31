@@ -28,5 +28,5 @@
                  "gallery": "相册", "childhood": "童年 / 家庭" }
   },
   "card": { "name": "姓名", "gender": "性别", "age": "年龄", "price": "价格", "type": "类型", "ageGroup": "年龄组", "heightGroup": "身高组", "extId": "外部编号", "addDonor": "+ 添加捐献者" },
-  "common": { "loading": "加载中...", "empty": "暂无捐献者", "emptyFilters": "无结果 — 请尝试重置筛选器" }
+  "common": { "loading": "加载中...", "empty": "暂无捐献者", "emptyFilters": "无结果 — 请尝试重置筛选器", "auto": "自动" }
 }

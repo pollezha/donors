@@ -51,6 +51,7 @@ import { useFiltersStore } from "@/stores/filters";
 import { useConfirmStore } from "@/stores/confirm";
 import { updateCard, createCard, deleteCard } from "@/api/cards";
 import { listPhotos, uploadPhoto, deletePhoto } from "@/api/photos";
+import { computeAgeGroup, computeHeightGroup } from "@/lib/groups";
 import type { CardDto, PhotoCategory, PhotoDto } from "@/api/types";
 import ModalLeftColumn from "./ModalLeftColumn.vue";
 import ModalRightColumn from "./ModalRightColumn.vue";
@@ -240,6 +241,10 @@ const childhoodItems = computed((): NormalizedItem[] => {
 async function save() {
   saving.value = true;
   try {
+    // Derive the bucket fields from age/height so they are never hand-entered.
+    draft.value.ageGroup = computeAgeGroup(draft.value.age);
+    draft.value.heightGroup = computeHeightGroup(draft.value.height);
+
     const previousMainId = donor.value?.photoIds.find((id) => {
       const ph = photos.value.find(p => p.id === id);
       return ph?.category === "Main" && !draft.value.photoIds.includes(id);
