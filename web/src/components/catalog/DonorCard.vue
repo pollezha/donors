@@ -16,7 +16,7 @@
         <span>{{ flag }}</span><span class="font-medium uppercase">{{ ccShort }}</span>
       </div>
       <!-- name + gender + age overlay -->
-      <div class="absolute bottom-3 left-4 right-4 text-white font-medium tracking-wide">
+      <div class="absolute bottom-3 left-4 right-4 text-white font-semibold tracking-wide text-base sm:text-lg">
         {{ card.name }} · {{ genderGlyph }} · {{ card.age ?? "—" }}
       </div>
     </div>

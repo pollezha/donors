@@ -6,17 +6,19 @@
     @keydown.esc="store.cancel()"
   >
     <div class="w-full max-w-sm rounded-2xl bg-white shadow-xl p-6">
-      <h3 v-if="store.title" class="text-lg font-semibold mb-1">{{ store.title }}</h3>
+      <h3 v-if="store.title" class="text-lg font-semibold tracking-tight mb-1">{{ store.title }}</h3>
       <p v-if="store.message" class="text-sm text-neutral-600 mb-5">{{ store.message }}</p>
       <div class="flex justify-end gap-2">
         <button
-          class="rounded-lg border px-4 py-2 text-sm hover:bg-neutral-50"
+          class="rounded-lg border border-neutral-300 px-3.5 py-2 text-sm font-medium hover:bg-neutral-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/70 focus-visible:ring-offset-1"
           @click="store.cancel()"
         >{{ store.cancelText }}</button>
         <button
           ref="confirmBtn"
-          class="rounded-lg px-4 py-2 text-sm font-medium text-white"
-          :class="store.tone === 'danger' ? 'bg-red-600 hover:bg-red-700' : 'bg-neutral-900 hover:bg-neutral-700'"
+          class="rounded-lg px-3.5 py-2 text-sm font-medium text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1"
+          :class="store.tone === 'danger'
+            ? 'bg-red-600 hover:bg-red-700 focus-visible:ring-red-500/70'
+            : 'bg-neutral-900 hover:bg-neutral-800 focus-visible:ring-neutral-900/70'"
           @click="store.confirm()"
         >{{ store.confirmText }}</button>
       </div>
