@@ -4,7 +4,7 @@ services:
     container_name: donors-postgres
     environment:
       POSTGRES_USER: donors
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required (set it in .env.local)}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required (export it or put it in a .env file in the repo root)}
       POSTGRES_DB: donors
     ports:
       - "127.0.0.1:5432:5432"

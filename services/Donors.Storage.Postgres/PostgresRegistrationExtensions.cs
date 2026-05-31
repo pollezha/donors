@@ -49,7 +49,8 @@ public static class PostgresRegistrationExtensions
         return services;
     }
 
-    /// <summary>Applies EF migrations (creates the donors table on first run).</summary>
+    /// <summary>Applies EF migrations (creates/upgrades the donors and photos tables on first run).
+    /// Called by both Cards and Photos on startup.</summary>
     public static void MigrateDonorsDb(this IServiceProvider services)
     {
         using var scope = services.CreateScope();
