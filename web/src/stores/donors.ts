@@ -28,6 +28,14 @@ export const useDonorsStore = defineStore("donors", {
         const r = await listCards({
           search: f.search || undefined,
           type: (f.donorType as "Sperm" | "Egg" | null) || undefined,
+          ageGroups: f.ageGroups,
+          heightGroups: f.heightGroups,
+          blood: f.blood,
+          eyes: f.eyes,
+          hair: f.hair,
+          passport: f.passport,
+          location: f.location,
+          tags: f.tags,
           page: f.page, pageSize: f.pageSize,
         });
         this.items = r.items;

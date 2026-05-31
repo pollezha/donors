@@ -21,10 +21,23 @@ public sealed class CardsController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<object>> List([FromQuery] CardListQuery q, CancellationToken ct)
     {
+        static IReadOnlyList<string>? Split(string? csv) =>
+            string.IsNullOrWhiteSpace(csv)
+                ? null
+                : csv.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
         var filter = new Donors.Shared.Storage.Filters.DonorFilter
         {
             Search = q.Search,
             DonorType = q.Type,
+            AgeGroups = Split(q.Age),
+            HeightGroups = Split(q.Height),
+            Blood = Split(q.Blood),
+            Eyes = Split(q.Eyes),
+            Hair = Split(q.Hair),
+            Passport = Split(q.Passport),
+            Location = Split(q.Location),
+            Tags = Split(q.Tags),
         };
         var sortField = q.SortBy?.ToLowerInvariant() switch
         {

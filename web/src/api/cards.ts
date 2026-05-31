@@ -8,6 +8,16 @@ export interface ListParams {
   order?: "asc" | "desc";
   page?: number;
   pageSize?: number;
+  // Multi-select filters (sent comma-joined). eyes/hair/blood/passport/location are
+  // dictionary-entry ids; ageGroups/heightGroups are bucket slugs; tags are strings.
+  ageGroups?: string[];
+  heightGroups?: string[];
+  blood?: string[];
+  eyes?: string[];
+  hair?: string[];
+  passport?: string[];
+  location?: string[];
+  tags?: string[];
 }
 
 export async function listCards(p: ListParams = {}): Promise<PageEnvelope<CardDto>> {
@@ -18,6 +28,20 @@ export async function listCards(p: ListParams = {}): Promise<PageEnvelope<CardDt
   if (p.order) params.order = p.order;
   if (p.page) params.page = p.page;
   if (p.pageSize) params.pageSize = p.pageSize;
+
+  const csv = (a?: string[]) => (a && a.length ? a.join(",") : undefined);
+  const multi: Record<string, string | undefined> = {
+    age: csv(p.ageGroups),
+    height: csv(p.heightGroups),
+    blood: csv(p.blood),
+    eyes: csv(p.eyes),
+    hair: csv(p.hair),
+    passport: csv(p.passport),
+    location: csv(p.location),
+    tags: csv(p.tags),
+  };
+  for (const [k, v] of Object.entries(multi)) if (v) params[k] = v;
+
   const r = await api.get("/cards", { params });
   return r.data;
 }
