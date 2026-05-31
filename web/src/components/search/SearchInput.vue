@@ -3,7 +3,7 @@
     v-model="local"
     type="search"
     :placeholder="t('filter.search')"
-    class="w-full sm:w-72 rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-900"
+    class="w-full rounded-xl border border-neutral-300 bg-white px-4 py-2.5 text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/70 focus-visible:ring-offset-1"
     @input="onInput"
   />
 </template>
