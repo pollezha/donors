@@ -84,6 +84,19 @@ services:
       - postgres
     restart: unless-stopped
 
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile.dev
+    container_name: donors-web
+    ports: [ "5173:5173" ]
+    volumes:
+      - ./web:/app
+      - /app/node_modules
+    environment:
+      - VITE_API_BASE=http://localhost:8081
+    restart: unless-stopped
+
 volumes:
   donors-pgdata:
   donors-photos:
