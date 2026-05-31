@@ -1,0 +1,57 @@
+<template>
+  <RouterLink :to="{ query: { ...currentQuery, donor: card.id } }"
+    class="block rounded-2xl overflow-hidden bg-white shadow-sm hover:shadow-md transition border border-neutral-200">
+    <div class="relative aspect-[4/3] bg-neutral-200">
+      <img
+        v-if="mainPhotoUrl"
+        :src="mainPhotoUrl" :alt="card.name"
+        class="absolute inset-0 w-full h-full object-cover"
+        loading="lazy"
+      />
+      <div v-else class="absolute inset-0 grid place-items-center text-neutral-400 text-sm">no photo</div>
+      <!-- gradient -->
+      <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+      <!-- nationality top-left -->
+      <div v-if="card.passport"
+        class="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-white/30 backdrop-blur px-2 py-1 text-xs text-white">
+        <span>{{ flag }}</span><span class="font-medium uppercase">{{ ccShort }}</span>
+      </div>
+      <!-- name + gender + age overlay -->
+      <div class="absolute bottom-3 left-4 right-4 text-white font-medium tracking-wide">
+        {{ card.name }} · {{ genderGlyph }} · {{ card.age ?? "—" }}
+      </div>
+    </div>
+
+    <div class="px-3 py-3 flex flex-wrap gap-2">
+      <Pill v-if="card.height">{{ card.height }} cm</Pill>
+      <Pill v-if="card.blood">{{ t(`blood.${card.blood}`) }}</Pill>
+      <Pill v-if="card.eyes">{{ t(`eyes.${card.eyes}`) }}</Pill>
+      <Pill v-if="card.hair">{{ t(`hair.${card.hair}`) }}</Pill>
+    </div>
+
+    <div class="px-3 py-2 border-t border-neutral-200 flex items-center justify-between text-sm">
+      <span class="text-neutral-600">📍 {{ card.location ?? "—" }}</span>
+      <span class="font-semibold text-emerald-600">{{ card.price || "—" }}</span>
+    </div>
+  </RouterLink>
+</template>
+
+<script setup lang="ts">
+import { computed } from "vue";
+import { useI18n } from "vue-i18n";
+import { useRoute } from "vue-router";
+import type { CardDto } from "@/api/types";
+import { passportToFlag } from "@/lib/flag-emoji";
+import { photoContentUrl } from "@/api/photos";
+import Pill from "@/components/ui/Pill.vue";
+
+const props = defineProps<{ card: CardDto }>();
+const { t } = useI18n();
+const route = useRoute();
+const currentQuery = computed(() => ({ ...route.query }));
+const flag = computed(() => passportToFlag(props.card.passport));
+const ccShort = computed(() => props.card.passport?.slice(0, 2).toUpperCase() ?? "");
+const genderGlyph = computed(() =>
+  props.card.gender === "Male" ? "♂" : props.card.gender === "Female" ? "♀" : "?");
+const mainPhotoUrl = computed(() => props.card.photoIds[0] ? photoContentUrl(props.card.photoIds[0]) : null);
+</script>
