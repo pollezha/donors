@@ -53,5 +53,5 @@ const flag = computed(() => dict.flagFor(props.card.passport));
 const ccShort = computed(() => (dict.codeOf(props.card.passport) ?? "").toUpperCase());
 const genderGlyph = computed(() =>
   props.card.gender === "Male" ? "♂" : props.card.gender === "Female" ? "♀" : "?");
-const mainPhotoUrl = computed(() => props.card.photoIds[0] ? photoContentUrl(props.card.photoIds[0]) : null);
+const mainPhotoUrl = computed(() => props.card.mainPhotoId ? photoContentUrl(props.card.mainPhotoId) : null);
 </script>

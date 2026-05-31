@@ -27,7 +27,7 @@ export interface CardDto {
   notes: string | null;
   ownerNotes: string | null;
   videoUrl: string | null;
-  photoIds: string[];
+  mainPhotoId: string | null;
   createdAt: string;
   updatedAt: string;
 }

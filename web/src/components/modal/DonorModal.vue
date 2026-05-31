@@ -117,7 +117,7 @@ function emptyCard(): CardDto {
     moreInformation: null, analysis: null, amh: null, eggs: null,
     tags: [], price: null, source: null, contacts: null,
     notes: null, ownerNotes: null, videoUrl: null,
-    photoIds: [], createdAt: "", updatedAt: "",
+    mainPhotoId: null, createdAt: "", updatedAt: "",
   };
 }
 
@@ -177,16 +177,15 @@ async function addPhoto(category: PhotoCategory, file: File): Promise<void> {
     const idx = orderIndexForCategory(category) - 1; // we already pushed, subtract 1 for current
     try {
       const p = await uploadPhoto(draft.value.id, file, category, idx);
-      photos.value.push(p);
-      let ids = [...draft.value.photoIds, p.id];
-      // Replacing Main: stop referencing the previous Main(s) so save() deletes them.
+      // Replacing Main: delete the previous Main photo(s) now that the new one is up.
       if (category === "Main") {
-        const staleMainIds = photos.value
-          .filter((ph) => ph.category === "Main" && ph.id !== p.id)
-          .map((ph) => ph.id);
-        ids = ids.filter((id) => !staleMainIds.includes(id));
+        const staleMains = photos.value.filter((ph) => ph.category === "Main" && ph.id !== p.id);
+        for (const stale of staleMains) {
+          try { await deletePhoto(stale.id); } catch { /* ignore */ }
+        }
+        photos.value = photos.value.filter((ph) => !staleMains.some((s) => s.id === ph.id));
       }
-      draft.value.photoIds = ids;
+      photos.value.push(p);
       // Remove pending entry and revoke its url
       const i = pending.value.findIndex(x => x.tempId === tempId);
       if (i !== -1) {
@@ -216,7 +215,6 @@ async function removePhoto(arg: string): Promise<void> {
   // Otherwise treat as persisted photoId
   await deletePhoto(arg);
   photos.value = photos.value.filter(p => p.id !== arg);
-  draft.value.photoIds = draft.value.photoIds.filter(id => id !== arg);
 }
 
 // Derived normalized item lists
@@ -227,10 +225,9 @@ const mainItem = computed((): NormalizedItem | null => {
     const last = pendingMains[pendingMains.length - 1];
     return { key: last.tempId, localUrl: last.url };
   }
-  // The persisted Main currently referenced by the draft (the new one after a replace),
-  // falling back to the first Main on disk.
+  // The persisted Main (lowest orderIndex) from photos.
   const mains = photos.value.filter(p => p.category === "Main");
-  const current = mains.find(p => draft.value.photoIds.includes(p.id)) ?? mains[0];
+  const current = [...mains].sort((a, b) => a.orderIndex - b.orderIndex)[0];
   if (current) {
     return { key: current.id, photoId: current.id };
   }
@@ -257,12 +254,6 @@ const childhoodItems = computed((): NormalizedItem[] => {
   return [...persisted, ...pend];
 });
 
-// The catalog card shows photoIds[0], so the Main photo must come first.
-function mainFirstIds(ids: string[]): string[] {
-  const mainId = photos.value.find(p => p.category === "Main" && ids.includes(p.id))?.id;
-  return mainId ? [mainId, ...ids.filter(id => id !== mainId)] : ids;
-}
-
 async function save() {
   saving.value = true;
   try {
@@ -271,38 +262,21 @@ async function save() {
     draft.value.heightGroup = computeHeightGroup(draft.value.height);
     draft.value.donorType = computeDonorType(draft.value.gender) ?? draft.value.donorType;
 
-    const previousMainId = donor.value?.photoIds.find((id) => {
-      const ph = photos.value.find(p => p.id === id);
-      return ph?.category === "Main" && !draft.value.photoIds.includes(id);
-    }) ?? null;
-
     if (props.id === "new") {
-      // Create the card first
+      // Create the card first (no photoIds — photos are managed by the photos service).
       const c = await createCard({ ...draft.value });
       if (c) {
-        // Upload deferred pending photos with a per-category orderIndex
-        const newIds: string[] = [];
-        let mainUploadedId: string | null = null;
+        // Upload deferred pending photos with a per-category orderIndex.
+        // Backend derives the Main photo by category, so order across categories is irrelevant.
         const orderByCategory: Record<string, number> = {};
         for (const entry of pending.value) {
           const ix = orderByCategory[entry.category] ?? 0;
           orderByCategory[entry.category] = ix + 1;
           try {
-            const p = await uploadPhoto(c.id, entry.file, entry.category, ix);
-            newIds.push(p.id);
-            if (entry.category === "Main") mainUploadedId = p.id;
+            await uploadPhoto(c.id, entry.file, entry.category, ix);
           } catch {
             // skip failed uploads
           }
-        }
-        // If any photos were uploaded, update the card — Main photo first (card thumbnail).
-        let finalCard = c;
-        if (newIds.length > 0) {
-          const ordered = mainUploadedId
-            ? [mainUploadedId, ...newIds.filter(id => id !== mainUploadedId)]
-            : newIds;
-          const updated = await updateCard(c.id, { ...c, photoIds: [...c.photoIds, ...ordered] });
-          if (updated) finalCard = updated;
         }
         // Revoke and clear all pending urls
         for (const entry of pending.value) {
@@ -310,19 +284,15 @@ async function save() {
         }
         pending.value = [];
         editing.value = false;
-        donors.current = finalCard;
-        draft.value = { ...finalCard };
-        emit("saved", finalCard);
+        donors.current = c;
+        draft.value = { ...c };
+        emit("saved", c);
         donors.fetchList({ ...filters.$state });
       }
     } else {
-      draft.value.photoIds = mainFirstIds(draft.value.photoIds);
+      // Photos were already uploaded/deleted during add/remove.
       const c = await updateCard(props.id, { ...draft.value });
       if (c) {
-        if (previousMainId) {
-          await deletePhoto(previousMainId);
-          photos.value = photos.value.filter(p => p.id !== previousMainId);
-        }
         editing.value = false;
         donors.current = c;
         draft.value = { ...c };
