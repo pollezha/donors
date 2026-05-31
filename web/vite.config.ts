@@ -31,12 +31,13 @@ export default defineConfig({
     // The SPA calls relative /api/* paths (axios baseURL is "/api"). In dev the Vite
     // server proxies each /api prefix to its backend service, so there is no CORS and
     // a single origin (localhost:5173) serves both app and API — mirroring nginx in prod.
-    // Targets default to host ports (8081/8082/8083) for `npm run dev` on the host, and
-    // are overridable via env so the dockerized dev service can target service names.
+    // Defaults match the local `dotnet run` / VS Code ports (auth 5175, cards 5241,
+    // photos 5257 — see each service's Properties/launchSettings.json). The dockerized
+    // dev `web` service overrides them via env (VITE_*_TARGET=auth:8081, cards:8082, ...).
     proxy: {
-      "/api/auth": { target: process.env.VITE_AUTH_TARGET || "http://localhost:8081", changeOrigin: true },
-      "/api/cards": { target: process.env.VITE_CARDS_TARGET || "http://localhost:8082", changeOrigin: true },
-      "/api/photos": { target: process.env.VITE_PHOTOS_TARGET || "http://localhost:8083", changeOrigin: true },
+      "/api/auth": { target: process.env.VITE_AUTH_TARGET || "http://localhost:5175", changeOrigin: true },
+      "/api/cards": { target: process.env.VITE_CARDS_TARGET || "http://localhost:5241", changeOrigin: true },
+      "/api/photos": { target: process.env.VITE_PHOTOS_TARGET || "http://localhost:5257", changeOrigin: true },
     },
   },
   test: { environment: "jsdom", globals: true, setupFiles: ["src/tests/setup.ts"] },
