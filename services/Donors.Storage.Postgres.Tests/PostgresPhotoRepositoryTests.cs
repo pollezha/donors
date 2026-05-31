@@ -34,6 +34,7 @@ public class PostgresPhotoRepositoryTests
         photo.Id.Should().NotBeNullOrEmpty();
         photo.DonorId.Should().Be("d1");
         photo.Category.Should().Be(PhotoCategory.Main);
+        photo.OrderIndex.Should().Be(0);
         photo.ContentType.Should().Be("image/jpeg");
         photo.Url.Should().Be($"/api/photos/{photo.Id}/content");
         _blob.Store.Should().ContainSingle();                         // bytes persisted to blob
