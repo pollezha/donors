@@ -1,12 +1,102 @@
 <template>
-  <div class="fixed inset-0 bg-black/50 z-40 grid place-items-center" @click.self="$emit('close')">
-    <div class="bg-white rounded-2xl p-8 max-w-md">
-      <p>Donor modal placeholder, id={{ id }}</p>
-      <button class="mt-3 underline" @click="$emit('close')">Close</button>
+  <div class="fixed inset-0 z-40 bg-black/50 overflow-y-auto" @click.self="$emit('close')">
+    <div class="min-h-full grid place-items-center p-4">
+      <div class="bg-white w-full max-w-5xl rounded-2xl shadow-2xl overflow-hidden">
+        <div v-if="donors.currentLoading" class="p-12 text-center text-neutral-500">Loading…</div>
+        <template v-else-if="donor">
+          <header class="flex items-center justify-between p-4 border-b">
+            <h2 class="text-lg font-semibold">{{ donor.name }}</h2>
+            <div class="flex items-center gap-2">
+              <button v-if="!editing"
+                class="rounded-lg border px-3 py-1 text-sm hover:bg-neutral-50"
+                @click="editing = true">{{ t("modal.edit") }}</button>
+              <template v-else>
+                <button class="rounded-lg border px-3 py-1 text-sm" @click="cancel">{{ t("modal.cancel") }}</button>
+                <button class="rounded-lg bg-neutral-900 text-white px-3 py-1 text-sm" :disabled="saving" @click="save">{{ saving ? "…" : t("modal.save") }}</button>
+              </template>
+              <button class="ml-2 text-neutral-500 hover:text-neutral-900" @click="$emit('close')">✕</button>
+            </div>
+          </header>
+
+          <div class="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-0">
+            <ModalLeftColumn :donor="draft" :editing="editing" :photos="photos" @photo-uploaded="onPhotoUploaded" />
+            <ModalRightColumn :donor="draft" :editing="editing" :photos="photos" />
+          </div>
+        </template>
+      </div>
     </div>
   </div>
 </template>
+
 <script setup lang="ts">
-defineProps<{ id: string }>();
-defineEmits<{ close: [] }>();
+import { computed, onMounted, ref, watch } from "vue";
+import { useI18n } from "vue-i18n";
+import { useDonorsStore } from "@/stores/donors";
+import { updateCard, createCard } from "@/api/cards";
+import { listPhotos } from "@/api/photos";
+import type { CardDto, PhotoDto } from "@/api/types";
+import ModalLeftColumn from "./ModalLeftColumn.vue";
+import ModalRightColumn from "./ModalRightColumn.vue";
+
+const props = defineProps<{ id: string }>();
+const emit = defineEmits<{ close: []; saved: [c: CardDto] }>();
+const { t } = useI18n();
+const donors = useDonorsStore();
+
+const donor = computed(() => donors.current);
+const draft = ref<CardDto>(emptyCard());
+const editing = ref(false);
+const saving = ref(false);
+const photos = ref<PhotoDto[]>([]);
+
+function emptyCard(): CardDto {
+  return {
+    id: "", externalId: null, name: "", donorType: "Sperm",
+    gender: null, age: null, ageGroup: null, height: null, heightGroup: null,
+    blood: null, eyes: null, hair: null, passport: null, location: null,
+    moreInformation: null, analysis: null, amh: null, eggs: null,
+    tags: [], price: null, source: null, contacts: null,
+    notes: null, ownerNotes: null, videoUrl: null,
+    photoIds: [], createdAt: "", updatedAt: "",
+  };
+}
+
+onMounted(async () => {
+  if (props.id === "new") {
+    editing.value = true;
+    draft.value = emptyCard();
+  } else {
+    await donors.fetchOne(props.id);
+    if (donor.value) {
+      draft.value = { ...donor.value };
+      photos.value = await listPhotos(props.id);
+    }
+  }
+});
+
+watch(donor, (d) => { if (d) draft.value = { ...d }; });
+
+function cancel() {
+  editing.value = false;
+  if (donor.value) draft.value = { ...donor.value };
+}
+
+async function save() {
+  saving.value = true;
+  try {
+    const c = props.id === "new"
+      ? await createCard({ ...draft.value })
+      : await updateCard(props.id, { ...draft.value });
+    if (c) {
+      editing.value = false;
+      emit("saved", c);
+      donors.fetchList({ ...(donors as any).$state, donorType: null, search: "", page: 1, pageSize: 24 } as any);
+    }
+  } finally { saving.value = false; }
+}
+
+function onPhotoUploaded(p: PhotoDto) {
+  photos.value.push(p);
+  draft.value.photoIds = [...draft.value.photoIds, p.id];
+}
 </script>
