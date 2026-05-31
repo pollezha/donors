@@ -1,13 +1,13 @@
 <template>
   <AppShell>
-    <!-- Sticky sub-bar: title + search + filter row -->
+    <!-- Sticky sub-bar: search + filter row -->
     <div class="sticky top-[57px] z-20 bg-neutral-50/80 backdrop-blur supports-[backdrop-filter]:bg-neutral-50/70 border-b border-neutral-100">
       <div class="max-w-6xl mx-auto px-4">
         <div class="py-3">
           <SearchInput v-model="search" />
         </div>
 
-        <div class="flex items-center gap-3 pb-1">
+        <div class="flex items-center gap-3 pb-2">
           <div class="min-w-0 flex-1"><FilterBar :tag-options="['athletic','tall','musical','academic']" /></div>
           <button
             class="shrink-0 rounded-lg bg-neutral-900 text-white px-3.5 py-2 text-sm font-medium hover:bg-neutral-800 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/70 focus-visible:ring-offset-1 whitespace-nowrap min-h-[40px]"

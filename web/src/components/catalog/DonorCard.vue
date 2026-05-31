@@ -4,8 +4,8 @@
     <div class="relative aspect-[4/3] bg-neutral-200 overflow-hidden">
       <AuthedImage
         v-if="mainPhotoUrl"
-        :src="mainPhotoUrl" :alt="card.name"
-        class="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+        :src="mainPhotoUrl" :alt="card.name" fit="blur"
+        class="absolute inset-0 w-full h-full transition-transform duration-300 group-hover:scale-105"
       />
       <div v-else class="absolute inset-0 grid place-items-center text-neutral-400 text-sm">no photo</div>
       <!-- gradient -->

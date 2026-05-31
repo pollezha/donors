@@ -1,5 +1,15 @@
 <template>
-  <img v-if="objectUrl" :src="objectUrl" :alt="alt" v-bind="$attrs" />
+  <template v-if="objectUrl">
+    <!-- blur-fill: show the whole photo (object-contain) over a blurred, zoomed copy
+         of itself so the letterbox gaps are filled instead of empty bars. -->
+    <div v-if="fit === 'blur'" class="overflow-hidden" v-bind="$attrs">
+      <img :src="objectUrl" alt="" aria-hidden="true"
+        class="absolute inset-0 w-full h-full object-cover scale-110 blur-xl" />
+      <img :src="objectUrl" :alt="alt"
+        class="absolute inset-0 w-full h-full object-contain" />
+    </div>
+    <img v-else :src="objectUrl" :alt="alt" v-bind="$attrs" />
+  </template>
   <div v-else v-bind="$attrs" />
 </template>
 
@@ -9,7 +19,10 @@ import { api } from "@/api/client";
 
 defineOptions({ inheritAttrs: false });
 
-const props = defineProps<{ src: string; alt?: string }>();
+const props = withDefaults(
+  defineProps<{ src: string; alt?: string; fit?: "cover" | "contain" | "blur" }>(),
+  { fit: "cover" },
+);
 
 const objectUrl = ref<string | null>(null);
 
