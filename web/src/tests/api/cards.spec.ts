@@ -2,7 +2,7 @@ import { setActivePinia, createPinia } from "pinia";
 import { beforeEach, describe, expect, it } from "vitest";
 import MockAdapter from "axios-mock-adapter";
 import { api } from "@/api/client";
-import { listCards, getCard, createCard, updateCard, deleteCard } from "@/api/cards";
+import { listCards, createCard } from "@/api/cards";
 
 describe("cards api", () => {
   beforeEach(() => {
