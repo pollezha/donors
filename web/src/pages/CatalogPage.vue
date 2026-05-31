@@ -1,11 +1,79 @@
 <template>
   <AppShell>
-    <div class="max-w-6xl mx-auto px-4 py-6">
-      <p class="text-sm text-neutral-500">Catalog placeholder — filters + grid coming next.</p>
+    <div class="max-w-6xl mx-auto px-4 pb-12">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-3 py-4">
+        <h2 class="text-2xl font-semibold">Donors</h2>
+        <div class="sm:ml-auto"><SearchInput v-model="search" /></div>
+      </div>
+
+      <FilterBar :tag-options="['athletic','tall','musical','academic']" />
+
+      <CardGrid
+        :cards="donors.items"
+        :loading="donors.loading"
+        :filtered="filters.hasActive"
+        @reset="filters.reset()"
+      />
     </div>
+
+    <Fab @click="openCreate" />
+
+    <DonorModal
+      v-if="route.query.donor"
+      :id="String(route.query.donor)"
+      @close="closeModal"
+    />
   </AppShell>
 </template>
 
 <script setup lang="ts">
+import { computed, onMounted, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import AppShell from "@/components/AppShell.vue";
+import SearchInput from "@/components/search/SearchInput.vue";
+import FilterBar from "@/components/filters/FilterBar.vue";
+import CardGrid from "@/components/catalog/CardGrid.vue";
+import Fab from "@/components/ui/Fab.vue";
+import DonorModal from "@/components/modal/DonorModal.vue";
+import { useFiltersStore } from "@/stores/filters";
+import { useDonorsStore } from "@/stores/donors";
+import { filtersToQuery, parseFiltersFromQuery } from "@/lib/url-state";
+
+const route = useRoute();
+const router = useRouter();
+const filters = useFiltersStore();
+const donors = useDonorsStore();
+
+const search = computed({
+  get: () => filters.search,
+  set: (v) => (filters.search = v),
+});
+
+onMounted(() => {
+  const parsed = parseFiltersFromQuery(route.query as any);
+  filters.apply(parsed);
+});
+
+watch(
+  () => ({ ...filters.$state }),
+  async (s) => {
+    const q = filtersToQuery(s as any);
+    const merged = { ...route.query, ...q };
+    // remove keys not in new q (except donor — modal state)
+    for (const k of Object.keys(route.query)) {
+      if (k !== "donor" && !(k in q)) delete (merged as any)[k];
+    }
+    await router.replace({ query: merged });
+    await donors.fetchList(s as any);
+  },
+  { deep: true, immediate: true },
+);
+
+function openCreate() {
+  router.push({ query: { ...route.query, donor: "new" } });
+}
+function closeModal() {
+  const { donor: _, ...rest } = route.query;
+  router.push({ query: rest });
+}
 </script>
