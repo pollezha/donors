@@ -94,7 +94,14 @@ services:
       - ./web:/app
       - /app/node_modules
     environment:
-      - VITE_API_BASE=http://localhost:8081
+      # Vite dev-proxy targets (service-name DNS on the compose network)
+      - VITE_AUTH_TARGET=http://auth:8081
+      - VITE_CARDS_TARGET=http://cards:8082
+      - VITE_PHOTOS_TARGET=http://photos:8083
+    depends_on:
+      - auth
+      - cards
+      - photos
     restart: unless-stopped
 
 volumes:
