@@ -3,7 +3,13 @@
     <div class="max-w-6xl mx-auto px-4 pb-12">
       <div class="flex flex-col sm:flex-row sm:items-center gap-3 py-4">
         <h2 class="text-2xl font-semibold">Donors</h2>
-        <div class="sm:ml-auto"><SearchInput v-model="search" /></div>
+        <div class="sm:ml-auto flex items-center gap-3">
+          <SearchInput v-model="search" />
+          <button
+            class="rounded-lg bg-neutral-900 text-white px-4 py-2 text-sm font-medium hover:bg-neutral-700 whitespace-nowrap"
+            @click="openCreate"
+          >{{ t("card.addDonor") }}</button>
+        </div>
       </div>
 
       <FilterBar :tag-options="['athletic','tall','musical','academic']" />
@@ -16,8 +22,6 @@
       />
     </div>
 
-    <Fab @click="openCreate" />
-
     <DonorModal
       v-if="route.query.donor"
       :id="String(route.query.donor)"
@@ -29,11 +33,11 @@
 <script setup lang="ts">
 import { computed, onMounted, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import { useI18n } from "vue-i18n";
 import AppShell from "@/components/AppShell.vue";
 import SearchInput from "@/components/search/SearchInput.vue";
 import FilterBar from "@/components/filters/FilterBar.vue";
 import CardGrid from "@/components/catalog/CardGrid.vue";
-import Fab from "@/components/ui/Fab.vue";
 import DonorModal from "@/components/modal/DonorModal.vue";
 import { useFiltersStore } from "@/stores/filters";
 import { useDonorsStore } from "@/stores/donors";
@@ -43,6 +47,7 @@ const route = useRoute();
 const router = useRouter();
 const filters = useFiltersStore();
 const donors = useDonorsStore();
+const { t } = useI18n();
 
 const search = computed({
   get: () => filters.search,
