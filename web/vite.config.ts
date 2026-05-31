@@ -38,6 +38,7 @@ export default defineConfig({
       "/api/auth": { target: process.env.VITE_AUTH_TARGET || "http://localhost:5175", changeOrigin: true },
       "/api/cards": { target: process.env.VITE_CARDS_TARGET || "http://localhost:5241", changeOrigin: true },
       "/api/photos": { target: process.env.VITE_PHOTOS_TARGET || "http://localhost:5257", changeOrigin: true },
+      "/api/dictionaries": { target: process.env.VITE_DICT_TARGET || "http://localhost:5258", changeOrigin: true },
     },
   },
   test: { environment: "jsdom", globals: true, setupFiles: ["src/tests/setup.ts"] },
