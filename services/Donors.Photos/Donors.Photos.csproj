@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Donors.Shared\Donors.Shared.csproj" />
+    <ProjectReference Include="..\Donors.Storage.Postgres\Donors.Storage.Postgres.csproj" />
   </ItemGroup>
 
   <ItemGroup>

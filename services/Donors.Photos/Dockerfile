@@ -1,8 +1,9 @@
 # syntax=docker/dockerfile:1.6
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /src
-COPY services/Donors.Shared/ services/Donors.Shared/
-COPY services/Donors.Photos/  services/Donors.Photos/
+COPY services/Donors.Shared/          services/Donors.Shared/
+COPY services/Donors.Storage.Postgres/ services/Donors.Storage.Postgres/
+COPY services/Donors.Photos/          services/Donors.Photos/
 RUN dotnet restore services/Donors.Photos/Donors.Photos.csproj
 RUN dotnet publish services/Donors.Photos/Donors.Photos.csproj -c Release -o /out --no-restore
 

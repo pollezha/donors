@@ -15,8 +15,16 @@ public sealed class PhotosTestFixture : WebApplicationFactory<Program>
 
     protected override IHost CreateHost(IHostBuilder builder)
     {
+        // Program.cs reads Storage:Provider via builder.Configuration during startup, before
+        // WebApplicationFactory's ConfigureAppConfiguration overrides are layered in. Setting it at
+        // host-configuration level too ensures the test host stays on the inert Airtable path.
+        builder.ConfigureHostConfiguration(cfg => cfg.AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["Storage:Provider"] = "Airtable",
+        }));
         builder.ConfigureAppConfiguration((_, cfg) => cfg.AddInMemoryCollection(new Dictionary<string, string?>
         {
+            ["Storage:Provider"] = "Airtable",
             ["Jwt:SigningKey"] = "test-signing-key-at-least-32-bytes-long!!",
             ["Jwt:Issuer"] = "donors-auth", ["Jwt:Audience"] = "donors",
             ["Jwt:LifetimeDays"] = "7",
