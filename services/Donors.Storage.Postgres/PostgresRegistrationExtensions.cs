@@ -49,11 +49,52 @@ public static class PostgresRegistrationExtensions
         return services;
     }
 
-    /// <summary>Applies EF migrations (creates/upgrades the donors and photos tables on first run).
-    /// Called by both Cards and Photos on startup.</summary>
+    /// <summary>Registers the Postgres-backed IDictionaryRepository. Connection string from
+    /// ConnectionStrings:Donors. Call MigrateDonorsDb(app.Services) on startup to create/upgrade schema.</summary>
+    public static IServiceCollection AddPostgresDictionaryStorage(
+        this IServiceCollection services, IConfiguration cfg)
+    {
+        var conn = cfg.GetConnectionString("Donors")
+            ?? throw new InvalidOperationException("ConnectionStrings:Donors is required for Postgres storage.");
+        services.AddDbContext<DonorsDbContext>(o => o.UseNpgsql(conn));
+        services.AddScoped<IDictionaryRepository, PostgresDictionaryRepository>();
+        return services;
+    }
+
+    /// <summary>Applies EF migrations (creates/upgrades the schema on first run). Every service
+    /// (Cards, Photos, Dictionaries) calls this on startup against the SAME database and they can
+    /// start concurrently, so a Postgres session-level advisory lock serializes the migration:
+    /// the first holder migrates while the others block, then they acquire the lock and find
+    /// nothing pending. Without it, parallel Migrate() calls race on the same DDL (e.g. two
+    /// processes both run the same DROP INDEX) and one crashes with "... does not exist".</summary>
     public static void MigrateDonorsDb(this IServiceProvider services)
     {
+        // Arbitrary app-wide key; every service must use the same value.
+        const long migrationLockKey = 0x0D04D1C7;
+
         using var scope = services.CreateScope();
-        scope.ServiceProvider.GetRequiredService<DonorsDbContext>().Database.Migrate();
+        var db = scope.ServiceProvider.GetRequiredService<DonorsDbContext>();
+        var conn = db.Database.GetDbConnection();
+        conn.Open();
+        try
+        {
+            using (var lockCmd = conn.CreateCommand())
+            {
+                lockCmd.CommandText = $"SELECT pg_advisory_lock({migrationLockKey});";
+                lockCmd.ExecuteNonQuery();
+            }
+            // Migrate() reuses this already-open connection, so the session-scoped advisory
+            // lock is held for the entire migration.
+            db.Database.Migrate();
+        }
+        finally
+        {
+            using (var unlockCmd = conn.CreateCommand())
+            {
+                unlockCmd.CommandText = $"SELECT pg_advisory_unlock({migrationLockKey});";
+                unlockCmd.ExecuteNonQuery();
+            }
+            conn.Close();
+        }
     }
 }

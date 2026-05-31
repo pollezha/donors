@@ -13,7 +13,28 @@ public sealed class PostgresDonorRepository : IDonorRepository
     public async Task<Donor?> GetByIdAsync(string id, CancellationToken ct = default)
     {
         var row = await _db.Donors.AsNoTracking().FirstOrDefaultAsync(d => d.Id == id, ct);
-        return row is null ? null : PostgresDonorMapper.ToDomain(row);
+        if (row is null) return null;
+        var donor = PostgresDonorMapper.ToDomain(row);
+        var mainByDonor = await GetMainPhotoIdsAsync(new[] { row.Id }, ct);
+        return mainByDonor.TryGetValue(row.Id, out var mainId)
+            ? donor with { MainPhotoId = mainId }
+            : donor;
+    }
+
+    /// <summary>The catalog card shows the Main photo. It is not stored on the donor row; it is
+    /// derived from the photos table — the Category=Main photo with the lowest OrderIndex per donor.</summary>
+    private async Task<Dictionary<string, string>> GetMainPhotoIdsAsync(
+        IReadOnlyCollection<string> donorIds, CancellationToken ct)
+    {
+        if (donorIds.Count == 0) return new();
+        var mains = await _db.Photos.AsNoTracking()
+            .Where(p => donorIds.Contains(p.DonorId) && p.Category == PhotoCategory.Main)
+            .OrderBy(p => p.OrderIndex)
+            .Select(p => new { p.DonorId, p.Id })
+            .ToListAsync(ct);
+        return mains
+            .GroupBy(x => x.DonorId)
+            .ToDictionary(g => g.Key, g => g.First().Id);
     }
 
     public async Task<Donor> CreateAsync(Donor donor, CancellationToken ct = default)
@@ -65,7 +86,16 @@ public sealed class PostgresDonorRepository : IDonorRepository
         };
 
         var rows = await q.Skip(page.Offset).Take(page.PageSize).ToListAsync(ct);
-        var items = rows.Select(PostgresDonorMapper.ToDomain).ToArray();
+        var mainByDonor = await GetMainPhotoIdsAsync(rows.Select(r => r.Id).ToList(), ct);
+        var items = rows
+            .Select(r =>
+            {
+                var donor = PostgresDonorMapper.ToDomain(r);
+                return mainByDonor.TryGetValue(r.Id, out var mainId)
+                    ? donor with { MainPhotoId = mainId }
+                    : donor;
+            })
+            .ToArray();
         return new Page<Donor>(items, page.Page, page.PageSize, total);
     }
     public async Task<Donor?> UpdateAsync(string id, Donor donor, CancellationToken ct = default)
@@ -98,7 +128,6 @@ public sealed class PostgresDonorRepository : IDonorRepository
         row.Notes = updated.Notes;
         row.OwnerNotes = updated.OwnerNotes;
         row.VideoUrl = updated.VideoUrl;
-        row.PhotoIds = updated.PhotoIds;
         row.UpdatedAt = DateTime.UtcNow;
         // Id and CreatedAt are preserved.
 

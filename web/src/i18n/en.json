@@ -1,0 +1,32 @@
+{
+  "app": { "title": "Donors", "logout": "Log out", "author": "Author" },
+  "confirm": {
+    "cancel": "Cancel",
+    "logoutTitle": "Log out?", "logoutMessage": "You'll need to sign in again.", "logoutConfirm": "Log out",
+    "deleteTitle": "Delete donor?", "deleteMessage": "This action cannot be undone.", "deleteConfirm": "Delete"
+  },
+  "donorType": { "Sperm": "Sperm donor", "Egg": "Egg donor" },
+  "gender": { "Male": "Male", "Female": "Female" },
+  "eyes": { "Green": "Green", "Blue": "Blue", "Brown": "Brown", "Hazel": "Hazel", "Grey": "Grey" },
+  "hair": { "Blonde": "Blonde", "Brunette": "Brunette", "Black": "Black", "Red": "Red", "Brown": "Brown" },
+  "blood": { "A(1)+": "A+ (I)", "A(2)+": "A+ (II)", "B(3)+": "B+ (III)", "AB(4)+": "AB+ (IV)",
+             "A(1)-": "A− (I)", "A(2)-": "A− (II)", "B(3)-": "B− (III)", "AB(4)-": "AB− (IV)" },
+  "passport": { "Russia": "Russia", "Ukraine": "Ukraine", "Thailand": "Thailand", "China": "China",
+                "Vietnam": "Vietnam", "Belarus": "Belarus", "Kazakhstan": "Kazakhstan" },
+  "filter": {
+    "donorType": "Type", "age": "Age", "height": "Height", "blood": "Blood",
+    "eyes": "Eyes", "hair": "Hair", "passport": "Passport", "location": "Location",
+    "tags": "Tags", "price": "Price", "reset": "Reset all", "search": "Search"
+  },
+  "modal": {
+    "edit": "Edit", "save": "Save", "cancel": "Cancel", "newDonor": "New donor",
+    "delete": "Delete", "confirmDelete": "Delete this donor?",
+    "addTag": "Add tag",
+    "changePhoto": "Change photo", "addPhoto": "Add photo",
+    "section": { "main": "Main", "internal": "Internal", "physical": "Physical", "medical": "Medical",
+                 "tags": "Tags", "moreInfo": "More information", "video": "Video",
+                 "gallery": "Gallery", "childhood": "Childhood / Family" }
+  },
+  "card": { "name": "Name", "gender": "Gender", "age": "Age", "price": "Price", "type": "Type", "ageGroup": "Age group", "heightGroup": "Height group", "extId": "Ext ID", "addDonor": "+ Add donor" },
+  "common": { "loading": "Loading...", "empty": "No donors yet", "emptyFilters": "No results — try resetting filters", "auto": "auto" }
+}

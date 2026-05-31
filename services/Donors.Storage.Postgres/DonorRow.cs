@@ -31,7 +31,6 @@ public sealed class DonorRow
     public string? Notes { get; set; }
     public string? OwnerNotes { get; set; }
     public string? VideoUrl { get; set; }
-    public List<string> PhotoIds { get; set; } = new();
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
 }

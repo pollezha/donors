@@ -28,6 +28,9 @@ appsettings.Development.json
 # Local compose overrides
 docker-compose.override.yml
 
+# Local blob store for photos when running Photos outside Docker
+.photos-blob/
+
 # IDE
 .idea/
 .vscode/
