@@ -125,6 +125,8 @@ watch(donor, (d) => { if (d) draft.value = { ...d }; });
 
 function cancel() {
   editing.value = false;
+  for (const p of pending.value) URL.revokeObjectURL(p.url);
+  pending.value = [];
   if (props.id !== "new" && donor.value) draft.value = { ...donor.value };
 }
 
@@ -135,6 +137,14 @@ function orderIndexForCategory(category: PhotoCategory): number {
 }
 
 async function addPhoto(category: PhotoCategory, file: File): Promise<void> {
+  // Main is single-valued: replacing it drops any prior pending Main preview.
+  if (category === "Main") {
+    pending.value = pending.value.filter((p) => {
+      if (p.category === "Main") { URL.revokeObjectURL(p.url); return false; }
+      return true;
+    });
+  }
+
   const tempId = nextTempId();
   const url = URL.createObjectURL(file);
   const entry: PendingPhoto = { tempId, category, file, url };
@@ -146,7 +156,15 @@ async function addPhoto(category: PhotoCategory, file: File): Promise<void> {
     try {
       const p = await uploadPhoto(draft.value.id, file, category, idx);
       photos.value.push(p);
-      draft.value.photoIds = [...draft.value.photoIds, p.id];
+      let ids = [...draft.value.photoIds, p.id];
+      // Replacing Main: stop referencing the previous Main(s) so save() deletes them.
+      if (category === "Main") {
+        const staleMainIds = photos.value
+          .filter((ph) => ph.category === "Main" && ph.id !== p.id)
+          .map((ph) => ph.id);
+        ids = ids.filter((id) => !staleMainIds.includes(id));
+      }
+      draft.value.photoIds = ids;
       // Remove pending entry and revoke its url
       const i = pending.value.findIndex(x => x.tempId === tempId);
       if (i !== -1) {
@@ -187,10 +205,12 @@ const mainItem = computed((): NormalizedItem | null => {
     const last = pendingMains[pendingMains.length - 1];
     return { key: last.tempId, localUrl: last.url };
   }
-  // First persisted Main
-  const persistedMain = photos.value.find(p => p.category === "Main");
-  if (persistedMain) {
-    return { key: persistedMain.id, photoId: persistedMain.id };
+  // The persisted Main currently referenced by the draft (the new one after a replace),
+  // falling back to the first Main on disk.
+  const mains = photos.value.filter(p => p.category === "Main");
+  const current = mains.find(p => draft.value.photoIds.includes(p.id)) ?? mains[0];
+  if (current) {
+    return { key: current.id, photoId: current.id };
   }
   return null;
 });
@@ -227,12 +247,14 @@ async function save() {
       // Create the card first
       const c = await createCard({ ...draft.value });
       if (c) {
-        // Upload deferred pending photos
+        // Upload deferred pending photos with a per-category orderIndex
         const newIds: string[] = [];
-        for (let i = 0; i < pending.value.length; i++) {
-          const entry = pending.value[i];
+        const orderByCategory: Record<string, number> = {};
+        for (const entry of pending.value) {
+          const ix = orderByCategory[entry.category] ?? 0;
+          orderByCategory[entry.category] = ix + 1;
           try {
-            const p = await uploadPhoto(c.id, entry.file, entry.category, i);
+            const p = await uploadPhoto(c.id, entry.file, entry.category, ix);
             newIds.push(p.id);
           } catch {
             // skip failed uploads
