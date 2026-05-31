@@ -28,9 +28,9 @@
       <Pill v-if="card.hair">{{ t(`hair.${card.hair}`) }}</Pill>
     </div>
 
-    <div class="px-3 py-2 border-t border-neutral-200 flex items-center justify-between text-sm">
-      <span class="text-neutral-600">📍 {{ card.location ?? "—" }}</span>
-      <span class="font-semibold text-emerald-600">{{ card.price || "—" }}</span>
+    <div class="px-3 py-2 border-t border-neutral-200 flex items-center justify-between gap-2">
+      <span class="text-sm text-neutral-600 truncate">📍 {{ card.location ?? "—" }}</span>
+      <span class="text-xl font-bold text-emerald-600 whitespace-nowrap">{{ card.price || "—" }}</span>
     </div>
   </RouterLink>
 </template>
