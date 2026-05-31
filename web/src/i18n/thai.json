@@ -23,7 +23,7 @@
     "delete": "ลบ", "confirmDelete": "ลบผู้บริจาคนี้?",
     "addTag": "เพิ่มแท็ก",
     "changePhoto": "เปลี่ยนรูป", "addPhoto": "เพิ่มรูป",
-    "section": { "internal": "ภายใน", "physical": "ร่างกาย", "medical": "การแพทย์",
+    "section": { "main": "ข้อมูลหลัก", "internal": "ภายใน", "physical": "ร่างกาย", "medical": "การแพทย์",
                  "tags": "แท็ก", "moreInfo": "ข้อมูลเพิ่มเติม", "video": "วิดีโอ",
                  "gallery": "แกลเลอรี", "childhood": "วัยเด็ก / ครอบครัว" }
   },

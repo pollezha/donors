@@ -1,5 +1,6 @@
 <template>
   <div class="p-5 overflow-y-auto lg:max-h-[80vh]">
+    <MainInfoSection :donor="donor" :editing="editing" />
     <InternalSection :donor="donor" :editing="editing" />
     <PhysicalSection :donor="donor" :editing="editing" />
     <MedicalSection :donor="donor" :editing="editing" />
@@ -25,6 +26,7 @@
 <script setup lang="ts">
 import type { CardDto, PhotoCategory } from "@/api/types";
 import type { NormalizedItem } from "./DonorModal.vue";
+import MainInfoSection from "./sections/MainInfoSection.vue";
 import InternalSection from "./sections/InternalSection.vue";
 import PhysicalSection from "./sections/PhysicalSection.vue";
 import MedicalSection from "./sections/MedicalSection.vue";

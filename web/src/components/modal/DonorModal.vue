@@ -21,7 +21,7 @@
             </div>
           </header>
 
-          <div class="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-0">
+          <div class="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-0 lg:items-start">
             <ModalLeftColumn
               :donor="draft"
               :editing="editing"

@@ -23,7 +23,7 @@
     "delete": "Delete", "confirmDelete": "Delete this donor?",
     "addTag": "Add tag",
     "changePhoto": "Change photo", "addPhoto": "Add photo",
-    "section": { "internal": "Internal", "physical": "Physical", "medical": "Medical",
+    "section": { "main": "Main", "internal": "Internal", "physical": "Physical", "medical": "Medical",
                  "tags": "Tags", "moreInfo": "More information", "video": "Video",
                  "gallery": "Gallery", "childhood": "Childhood / Family" }
   },

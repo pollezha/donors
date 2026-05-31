@@ -23,7 +23,7 @@
     "delete": "删除", "confirmDelete": "删除此捐献者？",
     "addTag": "添加标签",
     "changePhoto": "更换照片", "addPhoto": "添加照片",
-    "section": { "internal": "内部", "physical": "体格", "medical": "医疗",
+    "section": { "main": "基本信息", "internal": "内部", "physical": "体格", "medical": "医疗",
                  "tags": "标签", "moreInfo": "更多信息", "video": "视频",
                  "gallery": "相册", "childhood": "童年 / 家庭" }
   },
