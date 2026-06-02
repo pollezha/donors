@@ -102,6 +102,9 @@ const localPending = ref<PendingPhoto[]>([]);
 const pending = computed<PendingPhoto[]>(() =>
   props.id === "new" ? draftStore.pendingPhotos : localPending.value,
 );
+// Existing-donor: ids of already-saved photos the user removed this edit session.
+// Applied (deleted server-side) only on Save; cleared on Cancel so removals revert.
+const pendingDeletions = ref<string[]>([]);
 
 // Incrementing counter for stable tempIds (no Math.random / Date)
 let _tempCounter = 0;
@@ -138,6 +141,7 @@ watch(donor, (d) => { if (d) draft.value = { ...d }; });
 const isDirty = computed((): boolean => {
   if (props.id === "new") return draftStore.hasDraft;
   if (!donor.value) return false;
+  if (localPending.value.length > 0 || pendingDeletions.value.length > 0) return true;
   return JSON.stringify(draft.value) !== JSON.stringify(donor.value);
 });
 
@@ -167,24 +171,19 @@ async function cancel() {
   }
   for (const p of localPending.value) URL.revokeObjectURL(p.url);
   localPending.value = [];
+  pendingDeletions.value = [];
   editing.value = false;
   if (donor.value) draft.value = { ...donor.value };
 }
 
-function orderIndexForCategory(category: PhotoCategory): number {
-  const persistedCount = photos.value.filter(p => p.category === category).length;
-  const pendingCount = pending.value.filter(p => p.category === category).length;
-  return persistedCount + pendingCount;
-}
-
-async function addPhoto(category: PhotoCategory, file: File): Promise<void> {
+function addPhoto(category: PhotoCategory, file: File): void {
+  // Both new and existing donors defer photo changes until Save, so Cancel can
+  // revert them. New-donor pending lives in the store; existing-donor in localPending.
   if (props.id === "new") {
-    // Deferred upload on save — store owns the preview lifecycle.
     draftStore.addPendingPhoto(category, file);
     return;
   }
-
-  // Existing donor: optimistic local preview + immediate upload.
+  // Main is single-valued: replacing it drops any prior pending Main preview.
   if (category === "Main") {
     localPending.value = localPending.value.filter((p) => {
       if (p.category === "Main") { URL.revokeObjectURL(p.url); return false; }
@@ -192,31 +191,10 @@ async function addPhoto(category: PhotoCategory, file: File): Promise<void> {
     });
   }
   const tempId = nextTempId();
-  const url = URL.createObjectURL(file);
-  localPending.value.push({ tempId, category, file, url });
-
-  if (draft.value.id) {
-    const idx = orderIndexForCategory(category) - 1; // we already pushed, subtract 1 for current
-    try {
-      const p = await uploadPhoto(draft.value.id, file, category, idx);
-      if (category === "Main") {
-        const staleMains = photos.value.filter((ph) => ph.category === "Main" && ph.id !== p.id);
-        for (const stale of staleMains) {
-          try { await deletePhoto(stale.id); } catch { /* ignore */ }
-        }
-        photos.value = photos.value.filter((ph) => !staleMains.some((s) => s.id === ph.id));
-      }
-      photos.value.push(p);
-      const i = localPending.value.findIndex((x) => x.tempId === tempId);
-      if (i !== -1) { URL.revokeObjectURL(localPending.value[i].url); localPending.value.splice(i, 1); }
-    } catch {
-      const i = localPending.value.findIndex((x) => x.tempId === tempId);
-      if (i !== -1) { URL.revokeObjectURL(localPending.value[i].url); localPending.value.splice(i, 1); }
-    }
-  }
+  localPending.value.push({ tempId, category, file, url: URL.createObjectURL(file) });
 }
 
-async function removePhoto(arg: string): Promise<void> {
+function removePhoto(arg: string): void {
   if (props.id === "new") {
     draftStore.removePendingPhoto(arg); // arg is a tempId for new donors
     return;
@@ -227,8 +205,8 @@ async function removePhoto(arg: string): Promise<void> {
     localPending.value.splice(pendingIdx, 1);
     return;
   }
-  await deletePhoto(arg);
-  photos.value = photos.value.filter((p) => p.id !== arg);
+  // Already-saved photo: mark for deletion on Save (revertible until then).
+  if (!pendingDeletions.value.includes(arg)) pendingDeletions.value.push(arg);
 }
 
 // Derived normalized item lists
@@ -239,8 +217,8 @@ const mainItem = computed((): NormalizedItem | null => {
     const last = pendingMains[pendingMains.length - 1];
     return { key: last.tempId, localUrl: last.url };
   }
-  // The persisted Main (lowest orderIndex) from photos.
-  const mains = photos.value.filter(p => p.category === "Main");
+  // The persisted Main (lowest orderIndex), unless it's marked for deletion.
+  const mains = photos.value.filter(p => p.category === "Main" && !pendingDeletions.value.includes(p.id));
   const current = [...mains].sort((a, b) => a.orderIndex - b.orderIndex)[0];
   if (current) {
     return { key: current.id, photoId: current.id };
@@ -250,7 +228,7 @@ const mainItem = computed((): NormalizedItem | null => {
 
 const galleryItems = computed((): NormalizedItem[] => {
   const persisted = photos.value
-    .filter(p => p.category === "Gallery")
+    .filter(p => p.category === "Gallery" && !pendingDeletions.value.includes(p.id))
     .map(p => ({ key: p.id, photoId: p.id } as NormalizedItem));
   const pend = pending.value
     .filter(p => p.category === "Gallery")
@@ -260,7 +238,7 @@ const galleryItems = computed((): NormalizedItem[] => {
 
 const childhoodItems = computed((): NormalizedItem[] => {
   const persisted = photos.value
-    .filter(p => p.category === "Childhood")
+    .filter(p => p.category === "Childhood" && !pendingDeletions.value.includes(p.id))
     .map(p => ({ key: p.id, photoId: p.id } as NormalizedItem));
   const pend = pending.value
     .filter(p => p.category === "Childhood")
@@ -300,9 +278,33 @@ async function save() {
         donors.fetchList({ ...filters.$state });
       }
     } else {
-      // Photos were already uploaded/deleted during add/remove.
       const c = await updateCard(props.id, { ...draft.value });
       if (c) {
+        // Apply the deferred photo edits now (kept revertible until Save).
+        const orderByCategory: Record<string, number> = {};
+        for (const entry of localPending.value) {
+          const ix = orderByCategory[entry.category] ?? 0;
+          orderByCategory[entry.category] = ix + 1;
+          try {
+            await uploadPhoto(props.id, entry.file, entry.category, ix);
+          } catch {
+            // skip failed uploads
+          }
+        }
+        // Replacing Main: drop the old persisted Main(s) once a new one was added.
+        const toDelete = new Set(pendingDeletions.value);
+        if (localPending.value.some((p) => p.category === "Main")) {
+          for (const ph of photos.value) if (ph.category === "Main") toDelete.add(ph.id);
+        }
+        for (const id of toDelete) {
+          try { await deletePhoto(id); } catch { /* ignore */ }
+        }
+        // Reset pending photo state and refresh from the server.
+        for (const p of localPending.value) URL.revokeObjectURL(p.url);
+        localPending.value = [];
+        pendingDeletions.value = [];
+        photos.value = await listPhotos(props.id);
+
         editing.value = false;
         donors.current = c;
         draft.value = { ...c };

@@ -2,6 +2,7 @@ import { setActivePinia, createPinia } from "pinia";
 import { mount, flushPromises } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import DonorModal from "@/components/modal/DonorModal.vue";
+import { listPhotos, uploadPhoto, deletePhoto } from "@/api/photos";
 import { useDraftStore } from "@/stores/draft";
 import { useDonorsStore } from "@/stores/donors";
 import { useConfirmStore } from "@/stores/confirm";
@@ -46,7 +47,13 @@ describe("DonorModal — Cancel: confirm only when something changed", () => {
     setActivePinia(createPinia());
     localStorage.clear();
     vi.clearAllMocks();
+    vi.mocked(listPhotos).mockResolvedValue([]); // default: no photos
   });
+
+  const mainPhoto = {
+    id: "old-main", donorId: "d1", category: "Main" as const,
+    orderIndex: 0, url: null, contentType: null, createdAt: "",
+  };
 
   // --- New donor (Add form) ---
 
@@ -118,5 +125,28 @@ describe("DonorModal — Cancel: confirm only when something changed", () => {
 
     expect(useConfirmStore().open).toBe(false); // not dirty → no popup
     expect(byText(wrapper, "modal.edit"), "back to view mode").toBeTruthy();
+  });
+
+  it("existing donor: a changed Main photo is reverted on Cancel (the reported bug)", async () => {
+    vi.mocked(listPhotos).mockResolvedValue([mainPhoto]);
+    const wrapper = mountExisting({ ...emptyCard(), id: "d1", name: "Original" });
+    await flushPromises();
+    await byText(wrapper, "modal.edit")!.trigger("click");
+
+    // Replace the Main photo — deferred, shown as a local preview, nothing uploaded yet.
+    (wrapper.vm as any).addPhoto("Main", new File([], "new.png"));
+    await wrapper.vm.$nextTick();
+    expect((wrapper.vm as any).mainItem.localUrl).toBeTruthy();
+    expect(uploadPhoto).not.toHaveBeenCalled();
+    expect(deletePhoto).not.toHaveBeenCalled();
+
+    // Cancel → confirm discard → no server calls, Main reverts to the saved photo.
+    await byText(wrapper, "modal.cancel")!.trigger("click");
+    useConfirmStore().confirm();
+    await flushPromises();
+
+    expect(uploadPhoto).not.toHaveBeenCalled();
+    expect(deletePhoto).not.toHaveBeenCalled();
+    expect((wrapper.vm as any).mainItem.photoId).toBe("old-main");
   });
 });
