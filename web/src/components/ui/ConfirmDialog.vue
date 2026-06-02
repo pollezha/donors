@@ -1,4 +1,5 @@
 <template>
+  <Teleport to="body">
   <div
     v-if="store.open"
     class="fixed inset-0 z-[60] bg-black/50 grid place-items-center p-4"
@@ -24,6 +25,7 @@
       </div>
     </div>
   </div>
+  </Teleport>
 </template>
 
 <script setup lang="ts">
