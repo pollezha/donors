@@ -29,6 +29,9 @@ describe("isDraftDirty", () => {
   it("is true when tags are present", () => {
     expect(isDraftDirty({ ...emptyCard(), tags: ["athletic"] })).toBe(true);
   });
+  it("treats an empty-string field as not dirty", () => {
+    expect(isDraftDirty({ ...emptyCard(), source: "" })).toBe(false);
+  });
   it("ignores server/computed-only fields", () => {
     expect(isDraftDirty({ ...emptyCard(), id: "x", ageGroup: "25-30", createdAt: "now" })).toBe(false);
   });

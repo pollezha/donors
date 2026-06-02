@@ -25,9 +25,9 @@ const DIRTY_FIELDS: (keyof CardDto)[] = [
 /** True when the user has entered anything worth remembering as a draft. */
 export function isDraftDirty(card: CardDto): boolean {
   if (card.name.trim() !== "") return true;
-  if (Array.isArray(card.tags) && card.tags.length > 0) return true;
+  if (card.tags.length > 0) return true;
   return DIRTY_FIELDS.some((k) => {
     const v = card[k];
-    return v !== null && v !== undefined && v !== "";
+    return v !== null && v !== "";
   });
 }
