@@ -3,6 +3,11 @@
 @tailwind utilities;
 
 html, body, #app { height: 100%; }
+/* Contain the app's stacking contexts (e.g. sticky backdrop-blur bars) inside
+   #app so a Teleported modal at <body> level always composites above them.
+   Fixes the catalog bleeding through to the foreground over the donor drawer
+   (a Chrome backdrop-filter stacking bug). */
+#app { isolation: isolate; }
 /* Tablet-first scale: bump the rem base so text AND spacing grow proportionally.
    Phones stay at the default; iPad/desktop read comfortably larger. */
 html { font-size: 16px; }
