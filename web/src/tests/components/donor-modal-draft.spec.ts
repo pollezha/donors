@@ -31,6 +31,15 @@ describe("DonorModal — new-donor draft", () => {
     vi.clearAllMocks();
   });
 
+  it("locks body scroll while open and restores it on close", async () => {
+    expect(document.body.style.overflow).toBe("");
+    const wrapper = mountNew();
+    await wrapper.vm.$nextTick();
+    expect(document.body.style.overflow).toBe("hidden");
+    wrapper.unmount();
+    expect(document.body.style.overflow).toBe("");
+  });
+
   it("hydrates the header from a saved draft (resume)", async () => {
     const store = useDraftStore();
     store.fields = { ...emptyCard(), name: "Resumed Bob" };

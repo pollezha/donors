@@ -113,7 +113,13 @@ function nextTempId(): string {
   return `pending-${_tempCounter}`;
 }
 
+// Lock background scroll while the drawer is open so the catalog behind the
+// semi-transparent backdrop can't scroll/repaint through it.
+let prevBodyOverflow = "";
+
 onMounted(async () => {
+  prevBodyOverflow = document.body.style.overflow;
+  document.body.style.overflow = "hidden";
   if (props.id === "new") {
     donors.clearCurrent();
     editing.value = true;
@@ -128,6 +134,7 @@ onMounted(async () => {
 });
 
 onBeforeUnmount(() => {
+  document.body.style.overflow = prevBodyOverflow;
   // New-donor pending photos are owned by the draft store (survive close/reopen).
   if (props.id === "new") return;
   for (const p of localPending.value) URL.revokeObjectURL(p.url);
