@@ -63,4 +63,26 @@ describe("CatalogPage.openCreate — draft popup", () => {
     await clickAdd(wrapper);
     expect(useConfirmStore().open).toBe(true);
   });
+
+  it("'Start over' clears the draft and still opens the form", async () => {
+    useDraftStore().fields = { ...emptyCard(), name: "Bob" };
+    const { router, mountIt } = mountCatalog();
+    const wrapper = await mountIt();
+    await clickAdd(wrapper);            // dialog open, openCreate suspended on confirm.ask
+    useConfirmStore().confirm();        // settle(true) → start over
+    await flushPromises();
+    expect(useDraftStore().hasDraft).toBe(false);
+    expect(router.currentRoute.value.query.donor).toBe("new");
+  });
+
+  it("'Resume' keeps the draft and still opens the form", async () => {
+    useDraftStore().fields = { ...emptyCard(), name: "Bob" };
+    const { router, mountIt } = mountCatalog();
+    const wrapper = await mountIt();
+    await clickAdd(wrapper);
+    useConfirmStore().cancel();         // settle(false) → resume (also the dismiss path)
+    await flushPromises();
+    expect(useDraftStore().fields?.name).toBe("Bob");
+    expect(router.currentRoute.value.query.donor).toBe("new");
+  });
 });
