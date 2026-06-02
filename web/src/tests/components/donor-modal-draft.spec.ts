@@ -39,20 +39,6 @@ describe("DonorModal — new-donor draft", () => {
     expect(wrapper.find("h2").text()).toBe("Resumed Bob");
   });
 
-  it("Cancel preserves the draft and closes (does not clear)", async () => {
-    const store = useDraftStore();
-    store.fields = { ...emptyCard(), name: "Keep Me" };
-    const wrapper = mountNew();
-    await wrapper.vm.$nextTick();
-
-    const cancelBtn = wrapper.findAll("button").find((b) => b.text() === i18n.global.t("modal.cancel"));
-    await cancelBtn!.trigger("click");
-
-    expect(wrapper.emitted("close")).toBeTruthy();
-    expect(store.hasDraft).toBe(true);
-    expect(store.fields?.name).toBe("Keep Me");
-  });
-
   it("persists edits to the draft store and localStorage", async () => {
     const store = useDraftStore();
     const wrapper = mountNew();

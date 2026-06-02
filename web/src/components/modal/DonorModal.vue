@@ -140,9 +140,19 @@ const stopDraftPersist = watch(
   { deep: true },
 );
 
-function cancel() {
+async function cancel() {
   if (props.id === "new") {
-    // Nothing to revert to — keep the draft (fields + photos in the store) and close.
+    // Cancel is the explicit "discard" action — confirm before deleting the draft.
+    // (Closing via ✕ / backdrop keeps the draft so it can be resumed later.)
+    const ok = await confirm.ask({
+      title: t("draft.discardTitle"),
+      message: t("draft.discardMessage"),
+      confirmText: t("draft.discardConfirm"),
+      cancelText: t("confirm.cancel"),
+      tone: "danger",
+    });
+    if (!ok) return; // keep editing
+    draftStore.clear(); // discard fields + pending photos + localStorage
     emit("close");
     return;
   }

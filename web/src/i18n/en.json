@@ -9,7 +9,10 @@
     "resumeTitle": "Unsaved draft",
     "resumeMessage": "You have an unsaved new-donor form. Resume or start over?",
     "resume": "Resume",
-    "startOver": "Start over"
+    "startOver": "Start over",
+    "discardTitle": "Delete entered data?",
+    "discardMessage": "The new-donor form data will be permanently deleted.",
+    "discardConfirm": "Delete"
   },
   "donorType": { "Sperm": "Sperm donor", "Egg": "Egg donor" },
   "gender": { "Male": "Male", "Female": "Female" },

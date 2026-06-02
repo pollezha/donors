@@ -9,7 +9,10 @@
     "resumeTitle": "未保存的草稿",
     "resumeMessage": "您有一份未保存的新捐赠者表单。继续填写还是重新开始？",
     "resume": "继续填写",
-    "startOver": "重新开始"
+    "startOver": "重新开始",
+    "discardTitle": "删除已填写的数据？",
+    "discardMessage": "新捐赠者表单的数据将被永久删除。",
+    "discardConfirm": "删除"
   },
   "donorType": { "Sperm": "精子捐献者", "Egg": "卵子捐献者" },
   "gender": { "Male": "男", "Female": "女" },
