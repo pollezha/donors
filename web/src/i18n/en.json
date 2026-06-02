@@ -5,6 +5,12 @@
     "logoutTitle": "Log out?", "logoutMessage": "You'll need to sign in again.", "logoutConfirm": "Log out",
     "deleteTitle": "Delete donor?", "deleteMessage": "This action cannot be undone.", "deleteConfirm": "Delete"
   },
+  "draft": {
+    "resumeTitle": "Unsaved draft",
+    "resumeMessage": "You have an unsaved new-donor form. Resume or start over?",
+    "resume": "Resume",
+    "startOver": "Start over"
+  },
   "donorType": { "Sperm": "Sperm donor", "Egg": "Egg donor" },
   "gender": { "Male": "Male", "Female": "Female" },
   "eyes": { "Green": "Green", "Blue": "Blue", "Brown": "Brown", "Hazel": "Hazel", "Grey": "Grey" },

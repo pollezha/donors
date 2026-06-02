@@ -5,6 +5,12 @@
     "logoutTitle": "退出登录？", "logoutMessage": "您需要重新登录。", "logoutConfirm": "退出登录",
     "deleteTitle": "删除捐献者？", "deleteMessage": "此操作无法撤销。", "deleteConfirm": "删除"
   },
+  "draft": {
+    "resumeTitle": "未保存的草稿",
+    "resumeMessage": "您有一份未保存的新捐赠者表单。继续填写还是重新开始？",
+    "resume": "继续填写",
+    "startOver": "重新开始"
+  },
   "donorType": { "Sperm": "精子捐献者", "Egg": "卵子捐献者" },
   "gender": { "Male": "男", "Female": "女" },
   "eyes": { "Green": "绿色", "Blue": "蓝色", "Brown": "棕色", "Hazel": "榛色", "Grey": "灰色" },
