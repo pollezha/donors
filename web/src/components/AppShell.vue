@@ -27,12 +27,14 @@
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import { useAuthStore } from "@/stores/auth";
+import { useDraftStore } from "@/stores/draft";
 import { useConfirmStore } from "@/stores/confirm";
 import LocaleSwitcher from "./LocaleSwitcher.vue";
 import AuthorCredit from "@/components/ui/AuthorCredit.vue";
 const { t } = useI18n();
 const router = useRouter();
 const auth = useAuthStore();
+const draftStore = useDraftStore();
 const confirm = useConfirmStore();
 async function logout() {
   const ok = await confirm.ask({
@@ -43,6 +45,7 @@ async function logout() {
   });
   if (!ok) return;
   auth.logout();
+  draftStore.clear();
   router.push("/login");
 }
 </script>
