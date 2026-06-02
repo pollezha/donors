@@ -49,4 +49,19 @@ describe("DonorModal — new-donor draft", () => {
     expect(store.hasDraft).toBe(true);
     expect(store.fields?.name).toBe("Keep Me");
   });
+
+  it("persists edits to the draft store and localStorage", async () => {
+    const store = useDraftStore();
+    const wrapper = mountNew();
+    await wrapper.vm.$nextTick();
+
+    // Simulate the user typing into the form (children mutate `draft` directly).
+    (wrapper.vm as any).draft.name = "Typed Name";
+    await wrapper.vm.$nextTick();
+
+    expect(store.fields?.name).toBe("Typed Name");
+    const raw = localStorage.getItem("donors:draft:new");
+    expect(raw).toBeTruthy();
+    expect(JSON.parse(raw!).fields.name).toBe("Typed Name");
+  });
 });
