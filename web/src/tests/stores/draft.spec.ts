@@ -30,11 +30,26 @@ describe("draft store", () => {
     expect(localStorage.getItem(KEY)).toBeNull();
   });
 
+  it("clears a previously-persisted draft when it is emptied", () => {
+    const s = useDraftStore();
+    s.setFields({ ...emptyCard(), name: "Bob" });
+    expect(localStorage.getItem(KEY)).toBeTruthy();
+    s.setFields(emptyCard());
+    expect(localStorage.getItem(KEY)).toBeNull();
+  });
+
   it("hydrates fields from localStorage", () => {
     localStorage.setItem(KEY, JSON.stringify({ fields: { ...emptyCard(), name: "Ann" }, updatedAt: 5 }));
     const s = useDraftStore();
     s.hydrate();
     expect(s.fields?.name).toBe("Ann");
+  });
+
+  it("hydrate is a no-op when localStorage is empty", () => {
+    const s = useDraftStore();
+    s.hydrate();
+    expect(s.fields).toBeNull();
+    expect(s.updatedAt).toBe(0);
   });
 
   it("treats corrupt JSON as no draft", () => {

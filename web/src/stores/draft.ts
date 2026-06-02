@@ -15,18 +15,12 @@ const STORAGE_KEY = "donors:draft:new";
 interface State {
   fields: CardDto | null;        // persisted snapshot (mirrored to localStorage)
   pendingPhotos: PendingPhoto[]; // in-memory only (File objects can't be serialized)
-  updatedAt: number;
-}
-
-// Stable temp ids without Math.random/Date.
-let _tempCounter = 0;
-function nextTempId(): string {
-  _tempCounter += 1;
-  return `draft-${_tempCounter}`;
+  updatedAt: number;             // Phase 2: read by the Redis sync layer to detect staleness
+  tempCounter: number;           // stable pending-photo ids without Math.random/Date
 }
 
 export const useDraftStore = defineStore("draft", {
-  state: (): State => ({ fields: null, pendingPhotos: [], updatedAt: 0 }),
+  state: (): State => ({ fields: null, pendingPhotos: [], updatedAt: 0, tempCounter: 0 }),
   getters: {
     hasDraft: (s): boolean =>
       (s.fields !== null && isDraftDirty(s.fields)) || s.pendingPhotos.length > 0,
@@ -71,8 +65,9 @@ export const useDraftStore = defineStore("draft", {
           return true;
         });
       }
+      this.tempCounter += 1;
       this.pendingPhotos.push({
-        tempId: nextTempId(), category, file, url: URL.createObjectURL(file),
+        tempId: `draft-${this.tempCounter}`, category, file, url: URL.createObjectURL(file),
       });
     },
     removePendingPhoto(tempId: string) {
