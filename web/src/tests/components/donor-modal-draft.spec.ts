@@ -19,7 +19,8 @@ function mountNew() {
     props: { id: "new" },
     global: {
       plugins: [i18n],
-      stubs: { ModalLeftColumn: true, ModalRightColumn: true },
+      // Render Teleport content inline so wrapper queries still find the modal.
+      stubs: { teleport: true, ModalLeftColumn: true, ModalRightColumn: true },
     },
   });
 }

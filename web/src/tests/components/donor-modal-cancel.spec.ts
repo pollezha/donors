@@ -25,7 +25,7 @@ vi.mock("@/api/photos", () => ({
 function mountNew() {
   return mount(DonorModal, {
     props: { id: "new" },
-    global: { plugins: [i18n], stubs: { ModalLeftColumn: true, ModalRightColumn: true } },
+    global: { plugins: [i18n], stubs: { teleport: true, ModalLeftColumn: true, ModalRightColumn: true } },
   });
 }
 
@@ -35,7 +35,7 @@ function mountExisting(card: any) {
   donors.fetchOne = vi.fn().mockResolvedValue(undefined) as any; // current already seeded
   return mount(DonorModal, {
     props: { id: card.id },
-    global: { plugins: [i18n], stubs: { ModalLeftColumn: true, ModalRightColumn: true } },
+    global: { plugins: [i18n], stubs: { teleport: true, ModalLeftColumn: true, ModalRightColumn: true } },
   });
 }
 

@@ -1,4 +1,5 @@
 <template>
+  <Teleport to="body">
   <div class="fixed inset-0 z-40 flex justify-end">
     <!-- Backdrop -->
     <Transition name="fade" appear>
@@ -60,6 +61,7 @@
       </div>
     </Transition>
   </div>
+  </Teleport>
 </template>
 
 <script setup lang="ts">
