@@ -1,0 +1,41 @@
+{
+  "app": { "title": "Доноры", "logout": "Выйти", "author": "Автор" },
+  "confirm": {
+    "cancel": "Отмена",
+    "logoutTitle": "Выйти?", "logoutMessage": "Потребуется войти снова.", "logoutConfirm": "Выйти",
+    "deleteTitle": "Удалить донора?", "deleteMessage": "Это действие нельзя отменить.", "deleteConfirm": "Удалить"
+  },
+  "draft": {
+    "resumeTitle": "Незавершённый черновик",
+    "resumeMessage": "У вас есть несохранённая анкета нового донора. Продолжить или начать заново?",
+    "resume": "Продолжить",
+    "startOver": "Начать заново",
+    "discardTitle": "Отменить несохранённые изменения?",
+    "discardMessage": "Несохранённые изменения будут потеряны.",
+    "discardConfirm": "Отбросить"
+  },
+  "donorType": { "Sperm": "Донор спермы", "Egg": "Донор яйцеклеток" },
+  "gender": { "Male": "Мужской", "Female": "Женский" },
+  "eyes": { "Green": "Зелёные", "Blue": "Голубые", "Brown": "Карие", "Hazel": "Ореховые", "Grey": "Серые" },
+  "hair": { "Blonde": "Блонд", "Brunette": "Брюнет", "Black": "Чёрные", "Red": "Рыжие", "Brown": "Каштановые" },
+  "blood": { "A(1)+": "A+ (I)", "A(2)+": "A+ (II)", "B(3)+": "B+ (III)", "AB(4)+": "AB+ (IV)",
+             "A(1)-": "A− (I)", "A(2)-": "A− (II)", "B(3)-": "B− (III)", "AB(4)-": "AB− (IV)" },
+  "passport": { "Russia": "Россия", "Ukraine": "Украина", "Thailand": "Таиланд", "China": "Китай",
+                "Vietnam": "Вьетнам", "Belarus": "Беларусь", "Kazakhstan": "Казахстан" },
+  "filter": {
+    "donorType": "Тип", "age": "Возраст", "height": "Рост", "blood": "Группа крови",
+    "eyes": "Глаза", "hair": "Волосы", "passport": "Паспорт", "location": "Локация",
+    "tags": "Теги", "price": "Цена", "reset": "Сбросить всё", "search": "Поиск"
+  },
+  "modal": {
+    "edit": "Редактировать", "save": "Сохранить", "cancel": "Отмена", "newDonor": "Новый донор",
+    "delete": "Удалить", "confirmDelete": "Удалить этого донора?",
+    "addTag": "Добавить тег",
+    "changePhoto": "Изменить фото", "addPhoto": "Добавить фото",
+    "section": { "main": "Основное", "internal": "Внутреннее", "physical": "Физические данные", "medical": "Медицинские данные",
+                 "tags": "Теги", "moreInfo": "Дополнительная информация", "video": "Видео",
+                 "gallery": "Галерея", "childhood": "Детство / Семья" }
+  },
+  "card": { "name": "Имя", "gender": "Пол", "age": "Возраст", "price": "Цена", "type": "Тип", "ageGroup": "Возрастная группа", "heightGroup": "Ростовая группа", "extId": "Внешний ID", "addDonor": "+ Добавить донора" },
+  "common": { "loading": "Загрузка...", "empty": "Пока нет доноров", "emptyFilters": "Ничего не найдено — попробуйте сбросить фильтры", "auto": "авто" }
+}
