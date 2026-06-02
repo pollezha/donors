@@ -46,6 +46,8 @@ import DonorModal from "@/components/modal/DonorModal.vue";
 import { useFiltersStore } from "@/stores/filters";
 import { useDonorsStore } from "@/stores/donors";
 import { useDictionariesStore } from "@/stores/dictionaries";
+import { useDraftStore } from "@/stores/draft";
+import { useConfirmStore } from "@/stores/confirm";
 import { filtersToQuery, parseFiltersFromQuery } from "@/lib/url-state";
 
 const route = useRoute();
@@ -53,6 +55,8 @@ const router = useRouter();
 const filters = useFiltersStore();
 const donors = useDonorsStore();
 const dictionaries = useDictionariesStore();
+const draftStore = useDraftStore();
+const confirm = useConfirmStore();
 const { t } = useI18n();
 
 const search = computed({
@@ -81,7 +85,17 @@ watch(
   { deep: true, immediate: true },
 );
 
-function openCreate() {
+async function openCreate() {
+  if (draftStore.hasDraft) {
+    const startOver = await confirm.ask({
+      title: t("draft.resumeTitle"),
+      message: t("draft.resumeMessage"),
+      confirmText: t("draft.startOver"), // destructive → confirm(true)
+      cancelText: t("draft.resume"),     // safe → cancel(false)/dismiss keeps the draft
+      tone: "danger",
+    });
+    if (startOver) draftStore.clear();
+  }
   router.push({ query: { ...route.query, donor: "new" } });
 }
 function closeModal() {
