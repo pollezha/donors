@@ -61,6 +61,8 @@
         <Stat :label="t('card.ageGroup')" :value="donor.ageGroup ?? '—'" class-value="tabular-nums" />
         <Stat :label="t('card.heightGroup')" :value="donor.heightGroup ?? '—'" class-value="tabular-nums" />
         <Stat :label="t('card.extId')" :value="String(donor.externalId ?? '—')" class-value="tabular-nums" />
+        <Stat :label="t('filter.passport')" :value="passportLabel" />
+        <Stat :label="t('filter.location')" :value="locationLabel" />
       </div>
 
       <div class="mt-4 rounded-xl bg-white p-4 border border-neutral-200">
@@ -79,6 +81,7 @@ import type { PhotoCategory } from "@/api/types";
 import type { NormalizedItem } from "./DonorModal.vue";
 import { photoContentUrl } from "@/api/photos";
 import { useDictionariesStore } from "@/stores/dictionaries";
+import { enumLabel } from "@/lib/enum-labels";
 import Stat from "@/components/ui/Stat.vue";
 import AuthedImage from "@/components/ui/AuthedImage.vue";
 
@@ -102,4 +105,6 @@ function onFileChange(e: Event) {
 const flag = computed(() => dict.flagFor(props.donor.passport));
 const genderGlyph = computed(() =>
   props.donor.gender === "Male" ? "♂" : props.donor.gender === "Female" ? "♀" : "?");
+const passportLabel = computed(() => enumLabel("passport", dict.valueOf(props.donor.passport)) || "—");
+const locationLabel = computed(() => dict.valueOf(props.donor.location) || "—");
 </script>
