@@ -71,6 +71,7 @@ import { useConfirmStore } from "@/stores/confirm";
 import { updateCard, createCard, deleteCard } from "@/api/cards";
 import { listPhotos, uploadPhoto, deletePhoto } from "@/api/photos";
 import { computeAgeGroup, computeHeightGroup, computeDonorType } from "@/lib/groups";
+import { emptyCard } from "@/lib/card";
 import type { CardDto, PhotoCategory, PhotoDto } from "@/api/types";
 import ModalLeftColumn from "./ModalLeftColumn.vue";
 import ModalRightColumn from "./ModalRightColumn.vue";
@@ -109,18 +110,6 @@ function nextTempId(): string {
   return `pending-${_tempCounter}`;
 }
 
-function emptyCard(): CardDto {
-  return {
-    id: "", externalId: null, name: "", donorType: "Sperm",
-    gender: null, age: null, ageGroup: null, height: null, heightGroup: null,
-    blood: null, eyes: null, hair: null, passport: null, location: null,
-    moreInformation: null, analysis: null, amh: null, eggs: null,
-    tags: [], price: null, source: null, contacts: null,
-    notes: null, ownerNotes: null, videoUrl: null,
-    mainPhotoId: null, createdAt: "", updatedAt: "",
-  };
-}
-
 onMounted(async () => {
   if (props.id === "new") {
     donors.clearCurrent();
@@ -146,10 +135,17 @@ onBeforeUnmount(() => {
 watch(donor, (d) => { if (d) draft.value = { ...d }; });
 
 function cancel() {
-  editing.value = false;
   for (const p of pending.value) URL.revokeObjectURL(p.url);
   pending.value = [];
-  if (props.id !== "new" && donor.value) draft.value = { ...donor.value };
+  // A new donor has no saved state to revert to — cancelling aborts the add
+  // and closes the modal (like the ✕ button), rather than dropping into an
+  // empty read-only view.
+  if (props.id === "new") {
+    emit("close");
+    return;
+  }
+  editing.value = false;
+  if (donor.value) draft.value = { ...donor.value };
 }
 
 function orderIndexForCategory(category: PhotoCategory): number {
