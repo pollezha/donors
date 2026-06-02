@@ -59,6 +59,17 @@ describe("draft store", () => {
     expect(s.fields).toBeNull();
   });
 
+  it("backfills a structurally-partial persisted draft to a full card", () => {
+    // e.g. an older app version or a hand-edited entry that lacks most fields.
+    localStorage.setItem(KEY, JSON.stringify({ fields: { name: "Partial" }, updatedAt: 1 }));
+    const s = useDraftStore();
+    s.hydrate();
+    expect(s.fields?.name).toBe("Partial");
+    expect(s.fields?.tags).toEqual([]); // backfilled from emptyCard()
+    expect(() => s.hasDraft).not.toThrow();
+    expect(s.hasDraft).toBe(true);
+  });
+
   it("hasDraft reflects dirty fields or pending photos", () => {
     const s = useDraftStore();
     expect(s.hasDraft).toBe(false);

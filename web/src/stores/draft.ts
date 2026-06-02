@@ -1,6 +1,6 @@
 import { defineStore } from "pinia";
 import type { CardDto, PhotoCategory } from "@/api/types";
-import { isDraftDirty } from "@/lib/card";
+import { emptyCard, isDraftDirty } from "@/lib/card";
 
 /** A photo chosen for a new donor but not yet uploaded (deferred until save). */
 export interface PendingPhoto {
@@ -31,9 +31,11 @@ export const useDraftStore = defineStore("draft", {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return;
-        const parsed = JSON.parse(raw) as { fields?: CardDto; updatedAt?: number };
+        const parsed = JSON.parse(raw) as { fields?: Partial<CardDto>; updatedAt?: number };
         if (parsed && parsed.fields) {
-          this.fields = parsed.fields;
+          // Backfill into a complete CardDto so a partial/older-shaped persisted
+          // object can't make downstream consumers (isDraftDirty) throw.
+          this.fields = { ...emptyCard(), ...parsed.fields };
           this.updatedAt = parsed.updatedAt ?? 0;
         }
       } catch {

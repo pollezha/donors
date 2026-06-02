@@ -1,8 +1,11 @@
 import { setActivePinia, createPinia } from "pinia";
-import { mount } from "@vue/test-utils";
+import { mount, flushPromises } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import MockAdapter from "axios-mock-adapter";
 import DonorModal from "@/components/modal/DonorModal.vue";
+import { api } from "@/api/client";
 import { useDraftStore } from "@/stores/draft";
+import { useDonorsStore } from "@/stores/donors";
 import { emptyCard } from "@/lib/card";
 import { i18n } from "@/i18n";
 
@@ -63,5 +66,27 @@ describe("DonorModal — new-donor draft", () => {
     const raw = localStorage.getItem("donors:draft:new");
     expect(raw).toBeTruthy();
     expect(JSON.parse(raw!).fields.name).toBe("Typed Name");
+  });
+
+  it("save creates the donor and clears the draft", async () => {
+    const mock = new MockAdapter(api);
+    mock.onPost("/api/cards").reply(201, { ...emptyCard(), id: "created-1", name: "Bob" });
+    useDonorsStore().fetchList = vi.fn() as any; // save() refreshes the list — stub the network
+
+    const store = useDraftStore();
+    store.fields = { ...emptyCard(), name: "Bob" };
+
+    const wrapper = mountNew();
+    await wrapper.vm.$nextTick();
+
+    const saveBtn = wrapper.findAll("button").find((b) => b.text() === i18n.global.t("modal.save"));
+    await saveBtn!.trigger("click");
+    await flushPromises();
+
+    expect(wrapper.emitted("saved")).toBeTruthy();
+    expect(store.fields).toBeNull();
+    expect(store.hasDraft).toBe(false);
+    expect(localStorage.getItem("donors:draft:new")).toBeNull();
+    mock.restore();
   });
 });
