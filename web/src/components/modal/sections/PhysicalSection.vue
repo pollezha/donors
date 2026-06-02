@@ -5,8 +5,6 @@
     <EditField label="Blood" :model-value="donor.blood" :editing="editing" kind="select" :options="dict.bloodOptions" :label-fn="(id) => enumLabel('blood', dict.valueOf(id))" @update:model-value="donor.blood = $event as any" />
     <EditField label="Eyes" :model-value="donor.eyes" :editing="editing" kind="select" :options="dict.eyeOptions" :label-fn="(id) => enumLabel('eyes', dict.valueOf(id))" @update:model-value="donor.eyes = $event as any" />
     <EditField label="Hair" :model-value="donor.hair" :editing="editing" kind="select" :options="dict.hairOptions" :label-fn="(id) => enumLabel('hair', dict.valueOf(id))" @update:model-value="donor.hair = $event as any" />
-    <EditField label="Passport" :model-value="donor.passport" :editing="editing" kind="select" :options="dict.passportOptions" :label-fn="(id) => enumLabel('passport', dict.valueOf(id))" @update:model-value="donor.passport = $event as any" />
-    <EditField label="Location" :model-value="donor.location" :editing="editing" kind="select" :options="dict.locationOptions" :label-fn="(id) => dict.valueOf(id)" @update:model-value="donor.location = $event as any" />
   </section>
 </template>
 <script setup lang="ts">

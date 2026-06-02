@@ -12,6 +12,12 @@
       @update:model-value="donor.externalId = $event as any" />
     <EditField :label="t('card.price')" :model-value="donor.price" :editing="editing" kind="text"
       @update:model-value="donor.price = $event as any" />
+    <EditField label="Passport" :model-value="donor.passport" :editing="editing" kind="select"
+      :options="dict.passportOptions" :label-fn="(id) => enumLabel('passport', dict.valueOf(id))"
+      @update:model-value="donor.passport = $event as any" />
+    <EditField label="Location" :model-value="donor.location" :editing="editing" kind="select"
+      :options="dict.locationOptions" :label-fn="(id) => dict.valueOf(id)"
+      @update:model-value="donor.location = $event as any" />
 
     <!-- Computed fields (read-only): Type from gender, groups from age/height -->
     <div class="grid grid-cols-[120px_1fr] items-start gap-3 py-2">
@@ -43,9 +49,12 @@ import { useI18n } from "vue-i18n";
 import type { CardDto } from "@/api/types";
 import EditField from "../EditField.vue";
 import { computeAgeGroup, computeHeightGroup, computeDonorType } from "@/lib/groups";
+import { useDictionariesStore } from "@/stores/dictionaries";
+import { enumLabel } from "@/lib/enum-labels";
 
 defineProps<{ donor: CardDto; editing: boolean }>();
 const { t } = useI18n();
+const dict = useDictionariesStore();
 
 const GENDERS = ["Male", "Female"];
 </script>
