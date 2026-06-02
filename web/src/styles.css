@@ -8,6 +8,14 @@ html, body, #app { height: 100%; }
    Fixes the catalog bleeding through to the foreground over the donor drawer
    (a Chrome backdrop-filter stacking bug). */
 #app { isolation: isolate; }
+/* While the donor drawer is open, drop backdrop-filter on the sticky bars. Their
+   GPU layer otherwise flickers/composites through the Teleported overlay on
+   scroll/repaint (a Chrome backdrop-filter stacking bug). The frosted look stays
+   when no modal is open. */
+body.modal-open .backdrop-blur {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
 /* Tablet-first scale: bump the rem base so text AND spacing grow proportionally.
    Phones stay at the default; iPad/desktop read comfortably larger. */
 html { font-size: 16px; }

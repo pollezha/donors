@@ -122,6 +122,9 @@ let prevBodyOverflow = "";
 onMounted(async () => {
   prevBodyOverflow = document.body.style.overflow;
   document.body.style.overflow = "hidden";
+  // Flag the open state so global CSS can drop backdrop-filter on the sticky bars
+  // (their GPU layer flickers through the drawer otherwise).
+  document.body.classList.add("modal-open");
   if (props.id === "new") {
     donors.clearCurrent();
     editing.value = true;
@@ -137,6 +140,7 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   document.body.style.overflow = prevBodyOverflow;
+  document.body.classList.remove("modal-open");
   // New-donor pending photos are owned by the draft store (survive close/reopen).
   if (props.id === "new") return;
   for (const p of localPending.value) URL.revokeObjectURL(p.url);

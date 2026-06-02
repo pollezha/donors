@@ -32,13 +32,16 @@ describe("DonorModal — new-donor draft", () => {
     vi.clearAllMocks();
   });
 
-  it("locks body scroll while open and restores it on close", async () => {
+  it("locks body scroll and flags modal-open while open; restores on close", async () => {
     expect(document.body.style.overflow).toBe("");
+    expect(document.body.classList.contains("modal-open")).toBe(false);
     const wrapper = mountNew();
     await wrapper.vm.$nextTick();
     expect(document.body.style.overflow).toBe("hidden");
+    expect(document.body.classList.contains("modal-open")).toBe(true);
     wrapper.unmount();
     expect(document.body.style.overflow).toBe("");
+    expect(document.body.classList.contains("modal-open")).toBe(false);
   });
 
   it("hydrates the header from a saved draft (resume)", async () => {
