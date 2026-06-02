@@ -133,6 +133,14 @@ onBeforeUnmount(() => {
 
 watch(donor, (d) => { if (d) draft.value = { ...d }; });
 
+// Unsaved-changes guard for Cancel. New donor: any draft content. Existing donor:
+// the edited fields differ from the saved card.
+const isDirty = computed((): boolean => {
+  if (props.id === "new") return draftStore.hasDraft;
+  if (!donor.value) return false;
+  return JSON.stringify(draft.value) !== JSON.stringify(donor.value);
+});
+
 // Persist new-donor edits (text fields) to the draft store on every change.
 const stopDraftPersist = watch(
   draft,
@@ -141,9 +149,8 @@ const stopDraftPersist = watch(
 );
 
 async function cancel() {
-  if (props.id === "new") {
-    // Cancel is the explicit "discard" action — confirm before deleting the draft.
-    // (Closing via ✕ / backdrop keeps the draft so it can be resumed later.)
+  // Only ask to confirm when there are unsaved changes to lose (new or existing).
+  if (isDirty.value) {
     const ok = await confirm.ask({
       title: t("draft.discardTitle"),
       message: t("draft.discardMessage"),
@@ -152,6 +159,8 @@ async function cancel() {
       tone: "danger",
     });
     if (!ok) return; // keep editing
+  }
+  if (props.id === "new") {
     draftStore.clear(); // discard fields + pending photos + localStorage
     emit("close");
     return;
