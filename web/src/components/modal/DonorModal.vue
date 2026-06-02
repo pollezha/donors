@@ -68,6 +68,7 @@ import { useI18n } from "vue-i18n";
 import { useDonorsStore } from "@/stores/donors";
 import { useFiltersStore } from "@/stores/filters";
 import { useConfirmStore } from "@/stores/confirm";
+import { useDraftStore, type PendingPhoto } from "@/stores/draft";
 import { updateCard, createCard, deleteCard } from "@/api/cards";
 import { listPhotos, uploadPhoto, deletePhoto } from "@/api/photos";
 import { computeAgeGroup, computeHeightGroup, computeDonorType } from "@/lib/groups";
@@ -82,26 +83,25 @@ export interface NormalizedItem {
   localUrl?: string;
 }
 
-export interface PendingPhoto {
-  tempId: string;
-  category: PhotoCategory;
-  file: File;
-  url: string;
-}
-
 const props = defineProps<{ id: string }>();
 const emit = defineEmits<{ close: []; saved: [c: CardDto] }>();
 const { t } = useI18n();
 const donors = useDonorsStore();
 const filters = useFiltersStore();
 const confirm = useConfirmStore();
+const draftStore = useDraftStore();
 
 const donor = computed(() => donors.current);
 const draft = ref<CardDto>(emptyCard());
 const editing = ref(false);
 const saving = ref(false);
 const photos = ref<PhotoDto[]>([]);
-const pending = ref<PendingPhoto[]>([]);
+// Existing-donor uploads are transient and local. New-donor pending photos live
+// in the draft store so they survive the modal closing/reopening.
+const localPending = ref<PendingPhoto[]>([]);
+const pending = computed<PendingPhoto[]>(() =>
+  props.id === "new" ? draftStore.pendingPhotos : localPending.value,
+);
 
 // Incrementing counter for stable tempIds (no Math.random / Date)
 let _tempCounter = 0;
@@ -114,7 +114,7 @@ onMounted(async () => {
   if (props.id === "new") {
     donors.clearCurrent();
     editing.value = true;
-    draft.value = emptyCard();
+    draft.value = draftStore.fields ? { ...draftStore.fields } : emptyCard();
   } else {
     await donors.fetchOne(props.id);
     if (donor.value) {
@@ -125,25 +125,29 @@ onMounted(async () => {
 });
 
 onBeforeUnmount(() => {
-  // Revoke any remaining pending object URLs
-  for (const p of pending.value) {
-    URL.revokeObjectURL(p.url);
-  }
-  pending.value = [];
+  // New-donor pending photos are owned by the draft store (survive close/reopen).
+  if (props.id === "new") return;
+  for (const p of localPending.value) URL.revokeObjectURL(p.url);
+  localPending.value = [];
 });
 
 watch(donor, (d) => { if (d) draft.value = { ...d }; });
 
+// Persist new-donor edits (text fields) to the draft store on every change.
+const stopDraftPersist = watch(
+  draft,
+  (v) => { if (props.id === "new") draftStore.setFields(v); },
+  { deep: true },
+);
+
 function cancel() {
-  for (const p of pending.value) URL.revokeObjectURL(p.url);
-  pending.value = [];
-  // A new donor has no saved state to revert to — cancelling aborts the add
-  // and closes the modal (like the ✕ button), rather than dropping into an
-  // empty read-only view.
   if (props.id === "new") {
+    // Nothing to revert to — keep the draft (fields + photos in the store) and close.
     emit("close");
     return;
   }
+  for (const p of localPending.value) URL.revokeObjectURL(p.url);
+  localPending.value = [];
   editing.value = false;
   if (donor.value) draft.value = { ...donor.value };
 }
@@ -155,25 +159,27 @@ function orderIndexForCategory(category: PhotoCategory): number {
 }
 
 async function addPhoto(category: PhotoCategory, file: File): Promise<void> {
-  // Main is single-valued: replacing it drops any prior pending Main preview.
+  if (props.id === "new") {
+    // Deferred upload on save — store owns the preview lifecycle.
+    draftStore.addPendingPhoto(category, file);
+    return;
+  }
+
+  // Existing donor: optimistic local preview + immediate upload.
   if (category === "Main") {
-    pending.value = pending.value.filter((p) => {
+    localPending.value = localPending.value.filter((p) => {
       if (p.category === "Main") { URL.revokeObjectURL(p.url); return false; }
       return true;
     });
   }
-
   const tempId = nextTempId();
   const url = URL.createObjectURL(file);
-  const entry: PendingPhoto = { tempId, category, file, url };
-  pending.value.push(entry);
+  localPending.value.push({ tempId, category, file, url });
 
-  // For existing donors: upload immediately
-  if (props.id !== "new" && draft.value.id) {
+  if (draft.value.id) {
     const idx = orderIndexForCategory(category) - 1; // we already pushed, subtract 1 for current
     try {
       const p = await uploadPhoto(draft.value.id, file, category, idx);
-      // Replacing Main: delete the previous Main photo(s) now that the new one is up.
       if (category === "Main") {
         const staleMains = photos.value.filter((ph) => ph.category === "Main" && ph.id !== p.id);
         for (const stale of staleMains) {
@@ -182,35 +188,28 @@ async function addPhoto(category: PhotoCategory, file: File): Promise<void> {
         photos.value = photos.value.filter((ph) => !staleMains.some((s) => s.id === ph.id));
       }
       photos.value.push(p);
-      // Remove pending entry and revoke its url
-      const i = pending.value.findIndex(x => x.tempId === tempId);
-      if (i !== -1) {
-        URL.revokeObjectURL(pending.value[i].url);
-        pending.value.splice(i, 1);
-      }
+      const i = localPending.value.findIndex((x) => x.tempId === tempId);
+      if (i !== -1) { URL.revokeObjectURL(localPending.value[i].url); localPending.value.splice(i, 1); }
     } catch {
-      // Upload failed: remove pending entry
-      const i = pending.value.findIndex(x => x.tempId === tempId);
-      if (i !== -1) {
-        URL.revokeObjectURL(pending.value[i].url);
-        pending.value.splice(i, 1);
-      }
+      const i = localPending.value.findIndex((x) => x.tempId === tempId);
+      if (i !== -1) { URL.revokeObjectURL(localPending.value[i].url); localPending.value.splice(i, 1); }
     }
   }
-  // For new donors: leave in pending (deferred upload on save)
 }
 
 async function removePhoto(arg: string): Promise<void> {
-  // Check if it's a pending entry (tempId)
-  const pendingIdx = pending.value.findIndex(p => p.tempId === arg);
-  if (pendingIdx !== -1) {
-    URL.revokeObjectURL(pending.value[pendingIdx].url);
-    pending.value.splice(pendingIdx, 1);
+  if (props.id === "new") {
+    draftStore.removePendingPhoto(arg); // arg is a tempId for new donors
     return;
   }
-  // Otherwise treat as persisted photoId
+  const pendingIdx = localPending.value.findIndex((p) => p.tempId === arg);
+  if (pendingIdx !== -1) {
+    URL.revokeObjectURL(localPending.value[pendingIdx].url);
+    localPending.value.splice(pendingIdx, 1);
+    return;
+  }
   await deletePhoto(arg);
-  photos.value = photos.value.filter(p => p.id !== arg);
+  photos.value = photos.value.filter((p) => p.id !== arg);
 }
 
 // Derived normalized item lists
@@ -259,13 +258,12 @@ async function save() {
     draft.value.donorType = computeDonorType(draft.value.gender) ?? draft.value.donorType;
 
     if (props.id === "new") {
-      // Create the card first (no photoIds — photos are managed by the photos service).
+      // Create the card first (photos are managed by the photos service).
       const c = await createCard({ ...draft.value });
       if (c) {
         // Upload deferred pending photos with a per-category orderIndex.
-        // Backend derives the Main photo by category, so order across categories is irrelevant.
         const orderByCategory: Record<string, number> = {};
-        for (const entry of pending.value) {
+        for (const entry of draftStore.pendingPhotos) {
           const ix = orderByCategory[entry.category] ?? 0;
           orderByCategory[entry.category] = ix + 1;
           try {
@@ -274,11 +272,8 @@ async function save() {
             // skip failed uploads
           }
         }
-        // Revoke and clear all pending urls
-        for (const entry of pending.value) {
-          URL.revokeObjectURL(entry.url);
-        }
-        pending.value = [];
+        stopDraftPersist();   // stop persisting before we swap draft to the saved card
+        draftStore.clear();   // revoke pending urls + clear fields + localStorage
         editing.value = false;
         donors.current = c;
         draft.value = { ...c };
